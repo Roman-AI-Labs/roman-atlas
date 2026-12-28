@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SshQuiet · Roman Atlas</title>
+  <meta name="description" content="SshQuiet stub: vaulted SSH keys, in-memory agent signing, allowlisted local RPC, and zero-knowledge sync across paired devices.">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/app.js" defer></script>
+</head>
+<body class="subpage">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html" aria-label="Roman Atlas home">
+        <span class="brand-mark" aria-hidden="true">RA</span>
+        <span class="brand-text">
+          <strong>Roman Atlas</strong>
+          <small>RomanAILabs · R&amp;D index</small>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Primary">
+        <a href="../index.html#roadmap">Status</a>
+        <a href="../index.html#stack">01 Stack</a>
+        <a href="../index.html#architecture">02 Boundaries</a>
+        <a href="../index.html#forks">03 Forks</a>
+        <a href="../index.html#benchmarks">04 Evidence</a>
+        <a href="https://github.com/Roman-AI-Labs">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap subpage-main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../index.html">Roman Atlas</a>
+      <span aria-hidden="true">/</span>
+      <a href="../index.html#stack">Active Stack</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">SshQuiet</span>
+    </nav>
+
+    <header class="subpage-hero">
+      <p class="subpage-kicker">Stack stub · S-02</p>
+      <div class="subpage-title-row">
+        <h1>SshQuiet</h1>
+        <span class="status status--live">live</span>
+      </div>
+      <p class="subpage-deck">Private SSH keys stay in an encrypted vault, sign in memory while unlocked, and sync to paired devices through a relay that cannot read them.</p>
+    </header>
+
+    <dl class="fact-grid">
+      <div>
+        <dt>Surface</dt>
+        <dd>TypeScript · daemon / CLI / plugins</dd>
+      </div>
+      <div>
+        <dt>Status</dt>
+        <dd><span class="status status--live">live</span></dd>
+      </div>
+      <div>
+        <dt>Sync</dt>
+        <dd>Zero-knowledge relay</dd>
+      </div>
+      <div>
+        <dt>Repository</dt>
+        <dd><a href="https://github.com/Roman-AI-Labs/SshQuiet">github.com/Roman-AI-Labs/SshQuiet ↗</a></dd>
+      </div>
+    </dl>
+
+    <div class="stub-grid">
+      <section class="stub-card">
+        <h2>What it does</h2>
+        <ul>
+          <li>Keeps private keys in an <strong>encrypted vault</strong> instead of plaintext files on every machine.</li>
+          <li>Runs an <strong>embedded SSH agent</strong> that signs while unlocked; restored devices never receive plaintext private keys.</li>
+          <li>Gives OpenCode an allowlisted local RPC that returns <strong>status and public keys only</strong>; secret-bearing methods are denied by default.</li>
+          <li>Pairs and syncs with AES-256-GCM encrypted, Ed25519-signed operations; the relay stores opaque blobs, and revoking a device rotates the vault key.</li>
+        </ul>
+      </section>
+
+      <section class="stub-card">
+        <h2>Boundary</h2>
+        <ul>
+          <li>Editor and agent plugins are remote controls, not key holders: VS Code, Cursor, and OpenCode never receive private keys.</li>
+          <li>The sync relay cannot read keys; only paired devices hold the unlock material.</li>
+          <li>Signing is only available while the vault is unlocked and the embedded agent is running.</li>
+        </ul>
+      </section>
+
+      <section class="stub-card">
+        <h2>Evidence slot</h2>
+        <p>Verification lives in the package test suites (core and relay). No test count or performance figure is asserted on this stub until a run is captured.</p>
+        <p><span class="pending">[TEST RESULT — PENDING]</span></p>
+        <p>No benchmark number is claimed here.</p>
+      </section>
+
+      <section class="stub-card">
+        <h2>Stub scope</h2>
+        <p>This page is a deliberate stub. Expand it with a vault/agent sequence diagram, pairing and recovery runbook, RPC allowlist table, and captured test output.</p>
+        <p>Status source: <a class="text-link" href="../index.html#roadmap">Status Roadmap</a> · Code: <a class="text-link" href="https://github.com/Roman-AI-Labs/SshQuiet">SshQuiet repo ↗</a></p>
+      </section>
+    </div>
+
+    <nav class="stub-nav" aria-label="Atlas navigation">
+      <a href="../index.html">← Back to atlas index</a>
+      <a href="./tetramesh.html">← Previous stub: TetraMesh</a>
+      <a href="./romanchat.html">Next stub: RomanChat →</a>
+    </nav>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-stamp">roman atlas · dec 2026</p>
+      <p class="footer-note">Zero-build static · relative paths only · <a href="https://github.com/Roman-AI-Labs/roman-atlas">source</a></p>
+    </div>
+  </footer>
+</body>
+</html>

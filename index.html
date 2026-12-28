@@ -3,23 +3,488 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Roman Atlas</title>
-  <style>
-    body {
-      background: #0B1220;
-      color: #E2E8F0;
-      font-family: system-ui, sans-serif;
-      max-width: 800px;
-      margin: 80px auto;
-      padding: 0 20px;
-      line-height: 1.6;
-    }
-    h1 { color: #22D3EE; }
-  </style>
+  <title>Roman Atlas · RomanAILabs R&amp;D Index</title>
+  <meta name="description" content="Roman Atlas: a progressive-disclosure index of RomanAILabs projects, architecture boundaries, closed paths, and verification status.">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script src="./assets/app.js" defer></script>
 </head>
-<body>
-  <h1>Roman Atlas</h1>
-  <p>Systems lab documentation and architecture atlas.</p>
-  <p>Local-first · Fail-closed · Verify &gt; trust</p>
+<body class="home">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html" aria-label="Roman Atlas home" aria-current="page">
+        <span class="brand-mark" aria-hidden="true">RA</span>
+        <span class="brand-text">
+          <strong>Roman Atlas</strong>
+          <small>RomanAILabs · R&amp;D index</small>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Primary">
+        <a href="#roadmap">Status</a>
+        <a href="#stack">01 Stack</a>
+        <a href="#architecture">02 Boundaries</a>
+        <a href="#forks">03 Forks</a>
+        <a href="#benchmarks">04 Evidence</a>
+        <a href="https://github.com/Roman-AI-Labs">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="thesis">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> Roman Atlas · R&amp;D index · dec 2026</p>
+        <h1 id="thesis" class="thesis">RomanAILabs builds <span class="hl">local-first orchestration</span>, <span class="hl">fail-closed security</span>, and <span class="hl">hardware/software leverage</span> into small tools that keep working when the cloud does not.</h1>
+        <p class="deck">A progressive-disclosure atlas of the lab: what is live, where the boundaries sit, which paths are closed, and what has actually been measured.</p>
+        <div class="hero-actions">
+          <a class="btn btn--primary" href="#roadmap">Open the atlas <span aria-hidden="true">↓</span></a>
+          <a class="btn" href="./pages/tetramesh.html">Browse detail stubs <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <aside class="hero-panel" aria-label="Atlas snapshot">
+        <div class="panel-head">
+          <span>ATLAS SNAPSHOT</span>
+          <span class="panel-dot" aria-hidden="true"></span>
+        </div>
+        <dl class="snapshot">
+          <div>
+            <dt>Projects tracked</dt>
+            <dd>07</dd>
+          </div>
+          <div>
+            <dt>Detail stubs</dt>
+            <dd>03</dd>
+          </div>
+          <div>
+            <dt>Build steps</dt>
+            <dd>00</dd>
+          </div>
+          <div>
+            <dt>Open evidence slots</dt>
+            <dd>07</dd>
+          </div>
+        </dl>
+        <p class="panel-note">Numbers in <span class="pending">[brackets]</span> are open slots, not estimates.</p>
+      </aside>
+    </section>
+
+    <nav class="stub-strip" aria-label="Project detail pages">
+      <span class="stub-strip-label">Detail stubs</span>
+      <a href="./pages/tetramesh.html"><span class="mono">S-01</span> TetraMesh</a>
+      <a href="./pages/sshquiet.html"><span class="mono">S-02</span> SshQuiet</a>
+      <a href="./pages/romanchat.html"><span class="mono">S-03</span> RomanChat</a>
+    </nav>
+
+    <section id="roadmap" class="roadmap" aria-labelledby="roadmap-title">
+      <div class="section-head">
+        <p class="eyebrow">Status Roadmap</p>
+        <h2 id="roadmap-title">Blunt status, no vanity labels.</h2>
+        <p class="section-deck">Seven projects, four allowed statuses. A status describes what exists in the repository as of Dec 2026 — not what is aspirational.</p>
+        <div class="status-legend" aria-label="Status legend">
+          <span><span class="status status--live">live</span> usable implementation</span>
+          <span><span class="status status--prototype">prototype</span> works end-to-end, still moving</span>
+          <span><span class="status status--planned">planned</span> scoped, not built</span>
+          <span><span class="status status--paused">paused</span> deliberately parked</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="roadmap-table">
+          <caption class="sr-only">Status roadmap for TetraMesh, SshQuiet, CPU++, meshledger, sshmesh, meshhook, and romanchat</caption>
+          <thead>
+            <tr>
+              <th scope="col">Project</th>
+              <th scope="col">Role</th>
+              <th scope="col">Surface</th>
+              <th scope="col">Status</th>
+              <th scope="col">Blunt note</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a class="table-link" href="./pages/tetramesh.html">TetraMesh</a></td>
+              <td class="role">Phone ↔ PC compute mesh</td>
+              <td class="surface">Rust · Kotlin / Compose</td>
+              <td><span class="status status--prototype">prototype</span></td>
+              <td>Mutual-TLS Wi-Fi or ADB USB; allowlisted jobs; measured boost slot still open.</td>
+            </tr>
+            <tr>
+              <td><a class="table-link" href="./pages/sshquiet.html">SshQuiet</a></td>
+              <td class="role">Vaulted SSH identity</td>
+              <td class="surface">TypeScript · daemon / CLI / plugins</td>
+              <td><span class="status status--live">live</span></td>
+              <td>Keys stay vaulted; embedded agent signs in memory; zero-knowledge sync.</td>
+            </tr>
+            <tr>
+              <td><a class="table-link" href="https://github.com/Roman-AI-Labs/CPU-PlusPlus">CPU++</a></td>
+              <td class="role">Distributed compute pool</td>
+              <td class="surface">C++20 · single binary</td>
+              <td><span class="status status--live">live</span></td>
+              <td>Deterministic Linux/Termux workers; <code>cpu++ bench</code> exists, result slot open.</td>
+            </tr>
+            <tr>
+              <td><a class="table-link" href="https://github.com/Roman-AI-Labs/MeshLedger">meshledger</a></td>
+              <td class="role">Local run ledger</td>
+              <td class="surface">SQLite · Python / bash</td>
+              <td><span class="status status--prototype">prototype</span></td>
+              <td>Schema, views, reports, verifier; not a collector daemon.</td>
+            </tr>
+            <tr>
+              <td><a class="table-link" href="https://github.com/Roman-AI-Labs/SSHMesh">sshmesh</a></td>
+              <td class="role">Mesh SSH + tunnels</td>
+              <td class="surface">Go · CLI / daemon</td>
+              <td><span class="status status--live">live</span></td>
+              <td>Strict host keys, peer discovery, forwards and SOCKS5 with port leases.</td>
+            </tr>
+            <tr>
+              <td><a class="table-link" href="https://github.com/Roman-AI-Labs/MeshHook">meshhook</a></td>
+              <td class="role">Signed webhook intake</td>
+              <td class="surface">PHP · SQLite</td>
+              <td><span class="status status--live">live</span></td>
+              <td>HMAC verify, dedupe, audit; replay only through explicit allowlisted CLI.</td>
+            </tr>
+            <tr>
+              <td><a class="table-link" href="./pages/romanchat.html">romanchat</a></td>
+              <td class="role">Local-first chat UI</td>
+              <td class="surface">HTML / CSS / ES modules</td>
+              <td><span class="status status--live">live</span></td>
+              <td>Browser-direct endpoints, IndexedDB persistence, zero build step.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="roadmap-foot">None of the seven currently carry <code>planned</code> or <code>paused</code>; those labels stay in the vocabulary for honest future updates.</p>
+    </section>
+
+    <div class="atlas-toolbar">
+      <p class="atlas-toolbar-label"><span class="mono">ATLAS</span> / 04 sections</p>
+      <button class="btn btn--small" type="button" data-toggle-sections>Collapse all sections</button>
+    </div>
+
+    <section class="atlas" aria-label="Atlas sections">
+      <details class="atlas-card" id="stack" open>
+        <summary>
+          <span class="card-num">01</span>
+          <span class="card-heading">
+            <span class="card-kicker">Active Stack</span>
+            <h2 class="card-title">What is in the lab right now</h2>
+          </span>
+          <span class="card-hint">7 projects · 3 stubs</span>
+          <span class="chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="card-body">
+          <p class="lede">Seven repositories carry the current atlas. Three have detail stubs here; the rest open straight into their repos.</p>
+
+          <div class="stack-grid">
+            <article class="project-card">
+              <div class="project-top">
+                <h3>TetraMesh</h3>
+                <span class="status status--prototype">prototype</span>
+              </div>
+              <p class="project-role">Phone ↔ PC compute mesh</p>
+              <p>Bidirectional, allowlisted jobs between Android and desktop over mutual-TLS Wi-Fi or ADB USB, with persistent Ed25519 identities and pinned peer certificates.</p>
+              <p class="project-foot"><span>Rust · Kotlin / Compose</span><a class="text-link" href="./pages/tetramesh.html">Detail stub →</a></p>
+            </article>
+
+            <article class="project-card">
+              <div class="project-top">
+                <h3>SshQuiet</h3>
+                <span class="status status--live">live</span>
+              </div>
+              <p class="project-role">Vaulted SSH identity</p>
+              <p>Private keys stay in an encrypted vault; the embedded agent signs in memory, editor and agent plugins get an allowlisted RPC surface, and sync is zero-knowledge.</p>
+              <p class="project-foot"><span>TypeScript · daemon / CLI / plugins</span><a class="text-link" href="./pages/sshquiet.html">Detail stub →</a></p>
+            </article>
+
+            <article class="project-card">
+              <div class="project-top">
+                <h3>CPU++</h3>
+                <span class="status status--live">live</span>
+              </div>
+              <p class="project-role">Distributed compute pool</p>
+              <p>Deterministic integer workloads split across Linux, VPS, and Android/Termux nodes over plain TCP, with work stealing, tail hedging, and re-queue on disconnect.</p>
+              <p class="project-foot"><span>C++20 · single binary</span><a class="text-link" href="https://github.com/Roman-AI-Labs/CPU-PlusPlus">Repository ↗</a></p>
+            </article>
+
+            <article class="project-card">
+              <div class="project-top">
+                <h3>MeshLedger</h3>
+                <span class="status status--prototype">prototype</span>
+              </div>
+              <p class="project-role">Local run ledger</p>
+              <p>SQLite schema, views, and reports for benchmark runs, SSH tunnel leases, and chat sessions with forks and retries — a reference query pack, not a collector.</p>
+              <p class="project-foot"><span>SQLite · Python / bash</span><a class="text-link" href="https://github.com/Roman-AI-Labs/MeshLedger">Repository ↗</a></p>
+            </article>
+
+            <article class="project-card">
+              <div class="project-top">
+                <h3>SSHMesh</h3>
+                <span class="status status--live">live</span>
+              </div>
+              <p class="project-role">Mesh SSH + tunnels</p>
+              <p>Config-free SSH across a private mesh or LAN: resolve peers by name, enforce strict host keys, and keep local forwards and SOCKS5 proxies alive with port leases.</p>
+              <p class="project-foot"><span>Go · CLI / daemon</span><a class="text-link" href="https://github.com/Roman-AI-Labs/SSHMesh">Repository ↗</a></p>
+            </article>
+
+            <article class="project-card">
+              <div class="project-top">
+                <h3>MeshHook</h3>
+                <span class="status status--live">live</span>
+              </div>
+              <p class="project-role">Signed webhook intake</p>
+              <p>HMAC-SHA256 verification, retry dedupe, and append-only audit in SQLite; accepted events replay only through an explicit CLI and allowlisted commands.</p>
+              <p class="project-foot"><span>PHP · SQLite</span><a class="text-link" href="https://github.com/Roman-AI-Labs/MeshHook">Repository ↗</a></p>
+            </article>
+
+            <article class="project-card">
+              <div class="project-top">
+                <h3>RomanChat</h3>
+                <span class="status status--live">live</span>
+              </div>
+              <p class="project-role">Local-first chat workspace</p>
+              <p>Zero-build browser client for Ollama and OpenAI-compatible endpoints: streaming, reasoning blocks, edit-and-branch, tools, and IndexedDB persistence.</p>
+              <p class="project-foot"><span>HTML · CSS · ES modules</span><a class="text-link" href="./pages/romanchat.html">Detail stub →</a></p>
+            </article>
+          </div>
+
+          <p class="adjacent">Adjacent lab repos outside this cut: <a href="https://github.com/Roman-AI-Labs/Linumac">Linumac</a> · <a href="https://github.com/Roman-AI-Labs/PRootADB">PRootADB</a> · <a href="https://github.com/Roman-AI-Labs/Tetra-Lang">Tetra-Lang</a>.</p>
+        </div>
+      </details>
+
+      <details class="atlas-card" id="architecture">
+        <summary>
+          <span class="card-num">02</span>
+          <span class="card-heading">
+            <span class="card-kicker">Architecture &amp; Boundaries</span>
+            <h2 class="card-title">Three load-bearing ideas, explicit trust edges</h2>
+          </span>
+          <span class="card-hint">3 pillars · 5 edges</span>
+          <span class="chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="card-body">
+          <p class="lede">Every project in the stack sits on at least one of three ideas — and inside a boundary that can be named, tested, and enforced.</p>
+
+          <div class="pillars">
+            <article class="pillar">
+              <span class="pillar-tag">01 · Local-first orchestration</span>
+              <h3>Devices talk directly where they can</h3>
+              <p>Phone↔PC jobs, SSH tunnels over a private mesh, signed webhooks into SQLite, and browser→model endpoints. No mandatory cloud control plane and no account service in the middle.</p>
+            </article>
+            <article class="pillar">
+              <span class="pillar-tag">02 · Fail-closed security</span>
+              <h3>Secrets stay vaulted; inputs verify first</h3>
+              <p>Private keys sign in memory behind an allowlisted RPC, peers pin certificates, webhooks verify HMAC before storage, and webhook intake never executes commands.</p>
+            </article>
+            <article class="pillar">
+              <span class="pillar-tag">03 · Hardware/software leverage</span>
+              <h3>Use the metal already on hand</h3>
+              <p>Spare CPUs on Linux and Android/Termux become one deterministic pool, the phone is a peer rather than a thin client, and the browser is the runtime instead of a build target.</p>
+            </article>
+          </div>
+
+          <div class="table-shell">
+            <table class="data-table">
+              <caption class="sr-only">Trust boundaries and their enforcement</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Trust edge</th>
+                  <th scope="col">Rule</th>
+                  <th scope="col">Enforced by</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Agent ↔ secrets</td>
+                  <td>Plugins and agents never read private keys or passphrases; they get status and public keys only.</td>
+                  <td>SshQuiet allowlisted local RPC</td>
+                </tr>
+                <tr>
+                  <td>Peer ↔ peer</td>
+                  <td>Mutual TLS with pinned peer certificates; only allowlisted jobs cross the link.</td>
+                  <td>TetraMesh</td>
+                </tr>
+                <tr>
+                  <td>Webhook ↔ host</td>
+                  <td>Verify signature, dedupe delivery, store; replay is explicit CLI with allowlisted commands.</td>
+                  <td>MeshHook</td>
+                </tr>
+                <tr>
+                  <td>Browser ↔ model</td>
+                  <td>No backend, no telemetry; prompts go tab→endpoint; API keys stay in browser storage, session-only by default.</td>
+                  <td>RomanChat</td>
+                </tr>
+                <tr>
+                  <td>Writers ↔ ledger</td>
+                  <td>Trusted local scripts insert rows; schema constraints, views, and verifier keep the model honest.</td>
+                  <td>MeshLedger</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="atlas-card" id="forks">
+        <summary>
+          <span class="card-num">03</span>
+          <span class="card-heading">
+            <span class="card-kicker">Closed Paths / Forks</span>
+            <h2 class="card-title">What the repos deliberately do not do</h2>
+          </span>
+          <span class="card-hint">6 closed · 2 forks · 1 deferred</span>
+          <span class="chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="card-body">
+          <p class="lede">A boundary is only real when it closes a path. These are the choices the projects keep closed — plus the forks that stay separate on purpose.</p>
+
+          <ul class="fork-list">
+            <li class="fork-item">
+              <span class="fork-tag fork-tag--closed">Closed</span>
+              <div>
+                <h3>Cloud-readable key sync</h3>
+                <p>SshQuiet's relay stores opaque encrypted blobs; pairing, sync, and recovery use encrypted, signed operations, and revoking a device rotates the vault key.</p>
+              </div>
+            </li>
+            <li class="fork-item">
+              <span class="fork-tag fork-tag--closed">Closed</span>
+              <div>
+                <h3>Plaintext keys on restored devices or in editor plugins</h3>
+                <p>Private keys stay in the encrypted vault; the embedded SSH agent signs in memory, and OpenCode sees status and public keys only.</p>
+              </div>
+            </li>
+            <li class="fork-item">
+              <span class="fork-tag fork-tag--closed">Closed</span>
+              <div>
+                <h3>Webhook-triggered shell execution</h3>
+                <p>MeshHook's HTTP path only verifies, dedupes, and stores. Replay is an explicit CLI action, shell-free, allowlisted, time-limited, and output-capped.</p>
+              </div>
+            </li>
+            <li class="fork-item">
+              <span class="fork-tag fork-tag--closed">Closed</span>
+              <div>
+                <h3>Hand-maintained SSH config as source of truth</h3>
+                <p>sshmesh renders a managed include and respects existing user entries; host keys are strict, and unknown keys are never accepted silently.</p>
+              </div>
+            </li>
+            <li class="fork-item">
+              <span class="fork-tag fork-tag--closed">Closed</span>
+              <div>
+                <h3>A backend or build step for chat</h3>
+                <p>RomanChat ships as static files: chats, presets, and endpoints stay in IndexedDB/localStorage, and prompts go straight from the browser to the model endpoint.</p>
+              </div>
+            </li>
+            <li class="fork-item">
+              <span class="fork-tag fork-tag--closed">Closed</span>
+              <div>
+                <h3>Extra Android permissions for compute</h3>
+                <p>TetraMesh moves jobs over mutual-TLS Wi-Fi or ADB USB and, per the lab README, asks for no Bluetooth, camera, location, contacts, or storage permissions.</p>
+              </div>
+            </li>
+            <li class="fork-item">
+              <span class="fork-tag fork-tag--fork">Fork</span>
+              <div>
+                <h3>MeshLedger as a collector daemon</h3>
+                <p>It stays a SQLite schema, view, and report pack; trusted local scripts insert rows, and the repo ships no long-running service.</p>
+              </div>
+            </li>
+            <li class="fork-item">
+              <span class="fork-tag fork-tag--fork">Fork</span>
+              <div>
+                <h3>One compute tool to rule them all</h3>
+                <p>TetraMesh and CPU++ both pool compute but keep separate contracts: allowlisted phone↔PC jobs with pinned identities versus a deterministic TCP worker pool with work stealing.</p>
+              </div>
+            </li>
+            <li class="fork-item">
+              <span class="fork-tag fork-tag--deferred">Deferred</span>
+              <div>
+                <h3>Phase semantics in the runtime stack</h3>
+                <p>Tetra-Lang's software phase axis stays a separate research track in the lab; it is not a dependency of the seven projects in this atlas.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="atlas-card" id="benchmarks">
+        <summary>
+          <span class="card-num">04</span>
+          <span class="card-heading">
+            <span class="card-kicker">Benchmarks &amp; Verification</span>
+            <h2 class="card-title">Measured or it stays in brackets</h2>
+          </span>
+          <span class="card-hint">7 open evidence slots</span>
+          <span class="chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="card-body">
+          <div class="contract">
+            <span class="contract-mark">Measurement contract</span>
+            <p><strong>No number ships without five things:</strong> exact command, commit SHA, hardware/OS/arch, raw output or digest check, and run date. Bracketed slots below are intentionally empty — not estimates, not targets, not marketing.</p>
+          </div>
+
+          <div class="table-shell">
+            <table class="data-table evidence-table">
+              <caption class="sr-only">Verification surfaces and open measured-result placeholders</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Project</th>
+                  <th scope="col">Verification surface</th>
+                  <th scope="col">Measured result in this repo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>CPU++</td>
+                  <td><code>cpu++ bench</code> · <code>tests/test_core.cpp</code> · <code>tests/integration.sh</code></td>
+                  <td><span class="pending">[MEASURED SPEEDUP — PENDING]</span></td>
+                </tr>
+                <tr>
+                  <td>TetraMesh</td>
+                  <td>The lab README cites a measured two-way boost; no command, hardware profile, or raw run is committed in this atlas.</td>
+                  <td><span class="pending">[MEASURED TWO-WAY BOOST — PENDING]</span></td>
+                </tr>
+                <tr>
+                  <td>SshQuiet</td>
+                  <td>Package test suites in core and relay (see project README).</td>
+                  <td><span class="pending">[TEST RESULT — PENDING]</span></td>
+                </tr>
+                <tr>
+                  <td>MeshLedger</td>
+                  <td><code>bash scripts/verify.sh</code> against a temporary WAL database.</td>
+                  <td><span class="pending">[VERIFY OUTPUT — PENDING]</span></td>
+                </tr>
+                <tr>
+                  <td>SSHMesh</td>
+                  <td>Go test suites across config, discovery, multiplex, render, SSH client, tunnels, and Termux paths.</td>
+                  <td><span class="pending">[TEST RESULT — PENDING]</span></td>
+                </tr>
+                <tr>
+                  <td>MeshHook</td>
+                  <td><code>tests/SmokeTest.php</code> smoke test.</td>
+                  <td><span class="pending">[SMOKE RESULT — PENDING]</span></td>
+                </tr>
+                <tr>
+                  <td>RomanChat</td>
+                  <td><code>smoke-test.mjs</code> · in-app TTFT and token telemetry · offline demo endpoint.</td>
+                  <td><span class="pending">[TTFT / TOK/S — PENDING]</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="adjacent">Replacement rule: swap a placeholder only after committing or linking the captured run. Until then, it stays visibly pending.</p>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-stamp">roman atlas · dec 2026</p>
+      <p class="footer-note">Zero-build static · relative paths only · <a href="https://github.com/Roman-AI-Labs/roman-atlas">source</a></p>
+    </div>
+  </footer>
 </body>
 </html>
