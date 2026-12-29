@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0b0d">
+  <meta name="description" content="MeshLedger dossier: SQLite-first telemetry and audit schema, three views, five parameterized reports, deterministic fixtures, and a 402-assertion verifier.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+  <link rel="canonical" href="https://romanailabs.com/projects/meshledger.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RomanAILabs">
+  <meta property="og:title" content="MeshLedger — RomanAILabs dossier">
+  <meta property="og:description" content="MeshLedger dossier: SQLite-first telemetry and audit schema, three views, five parameterized reports, deterministic fixtures, and a 402-assertion verifier.">
+  <meta property="og:url" content="https://romanailabs.com/projects/meshledger.html">
+  <meta name="twitter:card" content="summary">
+  <title>MeshLedger — RomanAILabs dossier</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <script src="../theme-init.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <script type="module" src="../app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-menu-open="false">
+    <div class="shell header-inner">
+      <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+            <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+            <path d="M12 12.4 18.4 20"/>
+            <path d="M16.5 6.5 19.5 3.5"/>
+          </svg>
+        </span>
+        <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+      </a>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="../index.html#thesis">Thesis</a>
+        <a href="../index.html#projects">Projects</a>
+        <a href="../index.html#benchmarks">Benchmarks</a>
+        <a href="../index.html#notes">Field Notes</a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+          </svg>
+          <span class="theme-toggle-label" id="theme-toggle-label">LIGHT</span>
+        </button>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="doc-hero">
+      <div class="shell">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../index.html">RomanAILabs</a><span aria-hidden="true">/</span>
+          <a href="../index.html#projects">Projects</a><span aria-hidden="true">/</span>
+          <span aria-current="page">MeshLedger</span>
+        </nav>
+        <p class="kicker"><span class="kicker-index">P-04</span> Data &amp; infra dossier / <span class="badge badge-live">live</span></p>
+        <h1>MeshLedger</h1>
+        <p class="doc-lede">A SQLite schema, analytical query pack, deterministic fixtures, and one self-contained verifier for local tool runs: benchmarks, SSH tunnel leases, and LLM chat sessions.</p>
+        <dl class="doc-meta">
+          <div><dt>Runtime</dt><dd>SQLite 3.38+ · Python 3.10+ · bash</dd></div>
+          <div><dt>Verify</dt><dd><code>bash scripts/verify.sh</code></dd></div>
+          <div><dt>Schema</dt><dd>6 tables · 3 views · 5 reports</dd></div>
+          <div><dt>Status</dt><dd>live · 402 assertions, seed 42, 2026-12-27</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="doc-body">
+      <div class="shell doc-grid">
+        <article class="prose">
+
+<h2>What is in the box</h2>
+<div class="table-scroll" role="region" aria-label="MeshLedger components" tabindex="0">
+  <table class="data-table">
+    <thead><tr><th scope="col">Component</th><th scope="col">Purpose</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>schema/001_init.sql</code></th><td>Six normalized tables, foreign keys, <code>CHECK</code> constraints, indexes, and <code>updated_at</code> triggers.</td></tr>
+      <tr><th scope="row"><code>schema/002_views.sql</code></th><td><code>v_node_speedup</code>, <code>v_tunnel_flaps</code>, <code>v_endpoint_latency</code>.</td></tr>
+      <tr><th scope="row"><code>queries/</code></th><td>Five parameterized reports using CTEs and window functions.</td></tr>
+      <tr><th scope="row"><code>seed/generate_fixtures.py</code></th><td>Deterministic SQL/JSONL fixture generator with explicit failure and clock-skew cases.</td></tr>
+      <tr><th scope="row"><code>scripts/verify.sh</code></th><td>Creates a temporary WAL database, applies migrations, loads fixtures, and runs 402 assertions including <code>EXPLAIN QUERY PLAN</code> checks.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Data model</h2>
+<div class="table-scroll" role="region" aria-label="MeshLedger tables" tabindex="0">
+  <table class="data-table">
+    <thead><tr><th scope="col">Table</th><th scope="col">Grain</th><th scope="col">Key constraints and semantics</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>nodes</code></th><td>Machine or endpoint</td><td>Unique name; role in workstation/compute/gateway/vps/other; at most one <code>is_baseline=1</code> via partial unique index.</td></tr>
+      <tr><th scope="row"><code>runs</code></th><td>One tool invocation</td><td>Unique <code>run_uuid</code>; kind benchmark/tunnel/chat/maintenance; terminal statuses require <code>ended_at</code>; retries link <code>parent_run_id</code>.</td></tr>
+      <tr><th scope="row"><code>task_metrics</code></th><td>Measured metric row</td><td>Per run/node/task; feeds rolling throughput and endpoint latency reports.</td></tr>
+      <tr><th scope="row"><code>tunnel_events</code></th><td>Lease event</td><td>Seq-ordered disconnect/reconnect/error events; feeds flap views and churn report.</td></tr>
+      <tr><th scope="row"><code>chat_sessions</code></th><td>Conversation</td><td>Model, status, fork <code>parent_session_id</code>, linked <code>run_id</code>.</td></tr>
+      <tr><th scope="row"><code>chat_turns</code></th><td>One message turn</td><td><code>turn_index</code> unique per session, fork origin, retry linkage, token and latency fields.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Views and reports</h2>
+<div class="table-scroll" role="region" aria-label="MeshLedger views and reports" tabindex="0">
+  <table class="data-table">
+    <thead><tr><th scope="col">Object</th><th scope="col">Question answered</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>v_node_speedup</code></th><td>Speedup versus the baseline node; returns no rows without <code>nodes.is_baseline=1</code>.</td></tr>
+      <tr><th scope="row"><code>v_tunnel_flaps</code></th><td>Event counts, <code>flap_count = MIN(disconnect_count, reconnect_count)</code>, recovery rate, latency summary.</td></tr>
+      <tr><th scope="row"><code>v_endpoint_latency</code></th><td>Per-endpoint avg/min/p50/p95/p99/max latency with sample counts.</td></tr>
+      <tr><th scope="row"><code>01_endpoint_latency_percentiles.sql</code></th><td>Nearest-rank percentiles in a time window (<code>:since</code>, <code>:until</code>, <code>:min_samples</code>).</td></tr>
+      <tr><th scope="row"><code>02_rolling_throughput.sql</code></th><td>Row-based rolling average/sum/count per node (<code>:preceding_rows</code> is required and cannot be NULL).</td></tr>
+      <tr><th scope="row"><code>03_failure_streaks.sql</code></th><td>Consecutive terminal failure streaks per node using gaps-and-islands.</td></tr>
+      <tr><th scope="row"><code>04_forked_thread_lineage.sql</code></th><td>Depth-first fork tree with materialised path, fork origin, and rollups (<code>:root_session_id</code>, <code>:max_depth</code>).</td></tr>
+      <tr><th scope="row"><code>05_tunnel_churn.sql</code></th><td>Flapping leases ranked per endpoint; a flap is a seq-adjacent disconnect → reconnect pair.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>WAL and concurrency rules</h2>
+<ul>
+  <li><code>journal_mode=WAL</code> is persistent in the database file and must be set outside a transaction. Readers do not block the single writer.</li>
+  <li><code>synchronous=NORMAL</code> with WAL fsyncs at checkpoints rather than every commit; use <code>FULL</code> if every commit must survive power loss.</li>
+  <li><code>foreign_keys=ON</code> and <code>busy_timeout=5000</code> are per-connection settings.</li>
+  <li>Use <code>BEGIN IMMEDIATE</code> for multi-statement writes: a deferred read-then-write transaction can fail with <code>SQLITE_BUSY</code> on lock upgrade even with a busy timeout.</li>
+  <li>Keep the database on local disk. Never copy only the <code>.db</code> file of a live WAL database; use <code>.backup</code>, the backup API, or <code>VACUUM INTO</code>.</li>
+</ul>
+
+<h2>Verification receipt</h2>
+<p>Fresh run on 2026-12-27: Linux, bash 5.2.21, Python 3.12.3, SQLite 3.45.1. Output: <strong>402 assertions passed; seed=42</strong>. Re-run on 2026-12-28 from Termux → Ubuntu 24.04 PRoot on aarch64 (Python 3.12.3): <strong>402 assertions passed; seed=42</strong> again. The project README also records passing runs for seeds 7, 99, and 12345. <code>verify.sh</code> uses Python's standard-library <code>sqlite3</code>, so the <code>sqlite3</code> CLI is not required.</p>
+<ul>
+  <li>PRAGMAs, <code>integrity_check</code>, <code>foreign_key_check</code>, and <code>user_version=2</code>.</li>
+  <li>Exact row counts for all six tables and domain invariants (retry linkage, aborted streams, forks, clock skew, status agreement).</li>
+  <li>Eleven rejected invalid writes covering foreign keys, CHECKs, JSON validity, partial-unique baseline, and turn uniqueness.</li>
+  <li>All four <code>updated_at</code> triggers, including with <code>recursive_triggers=ON</code>.</li>
+  <li>All three views, with p50/p95 recomputed independently from raw events; all five reports with alternate bindings.</li>
+  <li>Six <code>EXPLAIN QUERY PLAN</code> cases asserting index <code>SEARCH</code> use on key joins.</li>
+</ul>
+
+<h2>Limits and non-goals</h2>
+<ul>
+  <li>Fixtures are synthetic and deterministic. MeshLedger is a schema, query pack, and test harness — not a collector daemon or production service.</li>
+  <li>SQLite has one writer at a time; WAL helps reader/writer concurrency, not write parallelism.</li>
+  <li>Percentiles are nearest-rank approximations; rolling throughput is row-based, not time-windowed.</li>
+  <li>View and report flap definitions agree on the fixtures but can diverge on irregular event streams.</li>
+  <li>Migrations are forward-only and single-run; <code>PRAGMA user_version</code> is the only schema-version marker. The <code>sqlite3</code> CLI was absent in the verification environment, so README CLI blocks are integration patterns, not tested transcripts. GNU <code>date +%3N</code> in the benchmark wrapper is not portable to stock macOS.</li>
+</ul>
+
+          <nav class="doc-pager" aria-label="Pagination">
+            <a href="romanchat.html">← Previous: RomanChat</a>
+            <a href="meshhook.html">Next: MeshHook →</a>
+          </nav>
+        </article>
+
+        <aside class="doc-aside" aria-label="At a glance">
+          <div class="aside-card">
+            <h2>At a glance</h2>
+            <ul>
+              <li><span>Status</span>live</li>
+              <li><span>Repo</span><a href="https://github.com/Roman-AI-Labs/MeshLedger" rel="noopener">Roman-AI-Labs/MeshLedger</a> · HEAD <code>2d4642d</code></li>
+              <li><span>Interface</span>SQL migrations + reports + verifier</li>
+              <li><span>Receipts</span>402 assertions · seed 42 (2026-12-27 and 2026-12-28)</li>
+              <li><span>Last check</span>bash scripts/verify.sh, 2026-12-28 (aarch64 PRoot)</li>
+            </ul>
+          </div>
+          <div class="aside-card">
+            <h2>Quick command</h2>
+            <div class="code-block">
+              <div class="code-head">
+                <span>Shell</span>
+                <button class="copy-btn" type="button" data-copy-target="#quick-cmd" aria-label="Copy quick command">Copy</button>
+              </div>
+              <pre><code id="quick-cmd">bash scripts/verify.sh</code></pre>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="colophon">
+    <div class="shell footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+              <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+              <path d="M12 12.4 18.4 20"/>
+              <path d="M16.5 6.5 19.5 3.5"/>
+            </svg>
+          </span>
+          <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+        </a>
+        <p>API-first tooling, built as static HTML, CSS, and ES modules — hosted inference through DeepInfra and compatible APIs, no bundler, no analytics, no cookies.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <h2>Index</h2>
+          <ul>
+            <li><a href="../index.html#thesis">Architecture thesis</a></li>
+            <li><a href="../index.html#projects">Project matrix</a></li>
+            <li><a href="../index.html#benchmarks">Benchmarks &amp; receipts</a></li>
+            <li><a href="../index.html#notes">Field notes</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Dossiers</h2>
+          <ul>
+            <li><a href="../projects/sshmesh.html">sshmesh</a></li>
+            <li><a href="../projects/cpu-plus-plus.html">CPU++</a></li>
+            <li><a href="../projects/romanchat.html">RomanChat</a></li>
+            <li><a href="../projects/meshledger.html">MeshLedger</a></li>
+            <li><a href="../projects/meshhook.html">MeshHook</a></li>
+            <li><a href="../projects/tetramesh.html">TetraMesh</a></li>
+            <li><a href="../projects/tetra.html">Tetra</a></li>
+            <li><a href="../projects/prootadb.html">PRootADB</a></li>
+            <li><a href="../projects/linumac.html">Linumac</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Field notes</h2>
+          <ul>
+            <li><a href="../notes/tunnel-flaps.html">Tunnel flaps</a></li>
+            <li><a href="../notes/sqlite-wal-contention.html">WAL contention</a></li>
+            <li><a href="../notes/cors-is-not-a-boundary.html">CORS boundaries</a></li>
+            <li><a href="../notes/model-routing.html">Model routing</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="shell footer-base">
+      <p>© <span data-year>2026</span> RomanAILabs. Benchmarks are receipts, not warranties.</p>
+      <p class="footer-disclosure">Static site on GitHub Pages · <span>roman atlas · dec 2026</span> · Source on <a href="https://github.com/Roman-AI-Labs" rel="noopener">GitHub</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

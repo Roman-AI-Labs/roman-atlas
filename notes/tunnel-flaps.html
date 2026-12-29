@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0b0d">
+  <meta name="description" content="Field note: why counting disconnects hides recovery behavior, how v_tunnel_flaps and 05_tunnel_churn.sql differ, and the backoff and lease rules sshmesh encodes.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+  <link rel="canonical" href="https://romanailabs.com/notes/tunnel-flaps.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RomanAILabs">
+  <meta property="og:title" content="Tunnel flaps are a state-machine bug — RomanAILabs field note">
+  <meta property="og:description" content="Field note: why counting disconnects hides recovery behavior, how v_tunnel_flaps and 05_tunnel_churn.sql differ, and the backoff and lease rules sshmesh encodes.">
+  <meta property="og:url" content="https://romanailabs.com/notes/tunnel-flaps.html">
+  <meta name="twitter:card" content="summary">
+  <title>Tunnel flaps are a state-machine bug — RomanAILabs field note</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <script src="../theme-init.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <script type="module" src="../app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-menu-open="false">
+    <div class="shell header-inner">
+      <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+            <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+            <path d="M12 12.4 18.4 20"/>
+            <path d="M16.5 6.5 19.5 3.5"/>
+          </svg>
+        </span>
+        <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+      </a>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="../index.html#thesis">Thesis</a>
+        <a href="../index.html#projects">Projects</a>
+        <a href="../index.html#benchmarks">Benchmarks</a>
+        <a href="../index.html#notes">Field Notes</a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+          </svg>
+          <span class="theme-toggle-label" id="theme-toggle-label">LIGHT</span>
+        </button>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="doc-hero">
+      <div class="shell">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../index.html">RomanAILabs</a><span aria-hidden="true">/</span>
+          <a href="../index.html#notes">Field notes</a><span aria-hidden="true">/</span>
+          <span aria-current="page">N-01 / Tunnel flaps</span>
+        </nav>
+        <p class="kicker"><span class="kicker-index">N-01</span> Field note / Tunnels / <span class="badge badge-neutral">4 min</span></p>
+        <h1>Tunnel flaps are a state-machine bug</h1>
+        <p class="doc-lede">Counting disconnects is easy; counting recoveries is the truth. A tunnel that drops three times and reconnects twice is not the same as one that recovers every time.</p>
+        <dl class="doc-meta">
+          <div><dt>Scope</dt><dd>sshmesh + MeshLedger</dd></div>
+          <div><dt>Evidence</dt><dd><code>v_tunnel_flaps</code> · <code>05_tunnel_churn.sql</code> · <code>backoff.go</code></dd></div>
+          <div><dt>Rule</dt><dd>Pair transitions, not counters</dd></div>
+          <div><dt>Read</dt><dd>4 min</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="doc-body">
+      <div class="shell doc-grid">
+        <article class="prose">
+
+<h2>Symptom</h2>
+<p>A dashboard says a tunnel is flapping. One lease shows 3 disconnects, 2 reconnects, 1 error, and an expired lease — <code>lease-eu-flapping</code> in MeshLedger's fixtures — with a recovery rate of 0.667. Another lease disconnects once, reconnects once, and is later aborted by the operator (<code>lease-us-flapping</code>): flap_count 1, recovery 1.0. Both look “flappy” in a raw disconnect count, but only one failed to recover.</p>
+
+<h2>Root cause</h2>
+<p>Two definitions coexisted. The view <code>v_tunnel_flaps</code> defines <code>flap_count</code> as <code>MIN(disconnect_count, reconnect_count)</code>. The report <code>queries/05_tunnel_churn.sql</code> defines a flap as a reconnect immediately following a disconnect in <code>seq</code> order. They agree on the deterministic fixtures. On irregular event streams — duplicate disconnects, out-of-order writes, an operator abort between a disconnect and reconnect — they can diverge. Counters describe volume; the sequence describes behavior.</p>
+<p>There is a second trap: reconnect storms. If every dropped tunnel retries at a fixed interval, all clients return at the same moment and the gateway sees a synchronized spike. A failure that is really an auth rejection also looks like a transport flap if the loop only counts disconnects.</p>
+
+<h2>Fix encoded now</h2>
+<ul>
+  <li><strong>Define a flap as a transition pair.</strong> Reconnect immediately following disconnect in <code>seq</code> order is the operational definition; keep the <code>MIN()</code> counter only as a coarse summary.</li>
+  <li><strong>Back off with jitter.</strong> sshmesh uses exponential backoff (base 500 ms, factor 2, capped at max) with ±20% jitter in <code>internal/tunnel/backoff.go</code>. Reset only after a stable session, not after one successful dial.</li>
+  <li><strong>Classify failures before retrying.</strong> Auth and host-key failures stop and surface; transport failures back off.</li>
+  <li><strong>Emit explicit lease events.</strong> <code>disconnect</code>, <code>reconnect</code>, <code>error</code>, and <code>abort</code> carry a monotonic <code>seq</code> so analysis has a state machine to read.</li>
+</ul>
+
+<h2>Receipt</h2>
+<p>MeshLedger's deterministic fixtures encode both leases and verify view and report arithmetic across 402 assertions (seed 42). The documented caveat stays honest: the two flap definitions agree on fixtures, but irregular streams could diverge — which is exactly why operations should use the adjacent-event definition.</p>
+
+<h2>Rule</h2>
+<blockquote>If you cannot reconstruct what happened from ordered events, you do not have telemetry; you have an opinion with a counter attached.</blockquote>
+
+          <nav class="doc-pager" aria-label="Pagination">
+            <a href="../index.html#notes">← All field notes</a>
+            <a href="sqlite-wal-contention.html">Next: WAL contention →</a>
+          </nav>
+        </article>
+
+        <aside class="doc-aside" aria-label="At a glance">
+          <div class="aside-card">
+            <h2>At a glance</h2>
+            <ul>
+              <li><span>Fixtures</span>lease-eu-flapping: 3 disconnects, 2 reconnects, 1 error</li>
+              <li><span>Second lease</span>lease-us-flapping: 1 disconnect, 1 reconnect, operator abort</li>
+              <li><span>Rule</span>A flap is a seq-adjacent disconnect → reconnect pair</li>
+              <li><span>Receipt</span>402 MeshLedger assertions, seed 42</li>
+            </ul>
+          </div>
+          <div class="aside-card">
+            <h2>Quick command</h2>
+            <div class="code-block">
+              <div class="code-head">
+                <span>Shell</span>
+                <button class="copy-btn" type="button" data-copy-target="#quick-cmd" aria-label="Copy quick command">Copy</button>
+              </div>
+              <pre><code id="quick-cmd">bash scripts/verify.sh   # in MeshLedger</code></pre>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="colophon">
+    <div class="shell footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+              <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+              <path d="M12 12.4 18.4 20"/>
+              <path d="M16.5 6.5 19.5 3.5"/>
+            </svg>
+          </span>
+          <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+        </a>
+        <p>API-first tooling, built as static HTML, CSS, and ES modules — hosted inference through DeepInfra and compatible APIs, no bundler, no analytics, no cookies.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <h2>Index</h2>
+          <ul>
+            <li><a href="../index.html#thesis">Architecture thesis</a></li>
+            <li><a href="../index.html#projects">Project matrix</a></li>
+            <li><a href="../index.html#benchmarks">Benchmarks &amp; receipts</a></li>
+            <li><a href="../index.html#notes">Field notes</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Dossiers</h2>
+          <ul>
+            <li><a href="../projects/sshmesh.html">sshmesh</a></li>
+            <li><a href="../projects/cpu-plus-plus.html">CPU++</a></li>
+            <li><a href="../projects/romanchat.html">RomanChat</a></li>
+            <li><a href="../projects/meshledger.html">MeshLedger</a></li>
+            <li><a href="../projects/meshhook.html">MeshHook</a></li>
+            <li><a href="../projects/tetramesh.html">TetraMesh</a></li>
+            <li><a href="../projects/tetra.html">Tetra</a></li>
+            <li><a href="../projects/prootadb.html">PRootADB</a></li>
+            <li><a href="../projects/linumac.html">Linumac</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Field notes</h2>
+          <ul>
+            <li><a href="../notes/tunnel-flaps.html">Tunnel flaps</a></li>
+            <li><a href="../notes/sqlite-wal-contention.html">WAL contention</a></li>
+            <li><a href="../notes/cors-is-not-a-boundary.html">CORS boundaries</a></li>
+            <li><a href="../notes/model-routing.html">Model routing</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="shell footer-base">
+      <p>© <span data-year>2026</span> RomanAILabs. Benchmarks are receipts, not warranties.</p>
+      <p class="footer-disclosure">Static site on GitHub Pages · <span>roman atlas · dec 2026</span> · Source on <a href="https://github.com/Roman-AI-Labs" rel="noopener">GitHub</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

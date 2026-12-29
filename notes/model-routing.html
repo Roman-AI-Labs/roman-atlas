@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0b0d">
+  <meta name="description" content="Field note: pinning the DeepInfra help model server-side, clamping max_tokens, reserving tokens before streaming, and why the cheapest non-reasoning model is the default.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+  <link rel="canonical" href="https://romanailabs.com/notes/model-routing.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RomanAILabs">
+  <meta property="og:title" content="Default cheap, escalate deliberately — RomanAILabs field note">
+  <meta property="og:description" content="Field note: pinning the DeepInfra help model server-side, clamping max_tokens, reserving tokens before streaming, and why the cheapest non-reasoning model is the default.">
+  <meta property="og:url" content="https://romanailabs.com/notes/model-routing.html">
+  <meta name="twitter:card" content="summary">
+  <title>Default cheap, escalate deliberately — RomanAILabs field note</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <script src="../theme-init.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <script type="module" src="../app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-menu-open="false">
+    <div class="shell header-inner">
+      <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+            <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+            <path d="M12 12.4 18.4 20"/>
+            <path d="M16.5 6.5 19.5 3.5"/>
+          </svg>
+        </span>
+        <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+      </a>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="../index.html#thesis">Thesis</a>
+        <a href="../index.html#projects">Projects</a>
+        <a href="../index.html#benchmarks">Benchmarks</a>
+        <a href="../index.html#notes">Field Notes</a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+          </svg>
+          <span class="theme-toggle-label" id="theme-toggle-label">LIGHT</span>
+        </button>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="doc-hero">
+      <div class="shell">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../index.html">RomanAILabs</a><span aria-hidden="true">/</span>
+          <a href="../index.html#notes">Field notes</a><span aria-hidden="true">/</span>
+          <span aria-current="page">N-04 / Model routing</span>
+        </nav>
+        <p class="kicker"><span class="kicker-index">N-04</span> Field note / Cost control / <span class="badge badge-neutral">4 min</span></p>
+        <h1>Default cheap, escalate deliberately</h1>
+        <p class="doc-lede">A public chat widget is a wallet with a text box. Pin the model server-side, cap every axis, and reserve tokens before the first byte streams.</p>
+        <dl class="doc-meta">
+          <div><dt>Scope</dt><dd>Help relay</dd></div>
+          <div><dt>Evidence</dt><dd>Catalog snapshot 2026-12-27 · config defaults · tests</dd></div>
+          <div><dt>Rule</dt><dd>Server pins, client asks</dd></div>
+          <div><dt>Read</dt><dd>4 min</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="doc-body">
+      <div class="shell doc-grid">
+        <article class="prose">
+
+<h2>Symptom (prevented)</h2>
+<p>The classic failure modes are predictable: the browser sends a model name and <code>max_tokens</code>, a curious user asks for 8,000 tokens on the most expensive catalog model, a loop retries on 429, and the first invoice is the monitoring system.</p>
+
+<h2>Catalog check first</h2>
+<p>Model IDs drift and example names in posts are often wrong. Before wiring the default, the model constant was checked against <code>https://api.deepinfra.com/v1/openai/models</code> on 2026-12-27. The cheapest chat model in the catalog was <code>meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo</code> at <strong>$0.02 input / $0.04 output per 1M tokens</strong> with a 131,072-token context. Note the catalog spelling includes the <code>Meta-</code> prefix; the shorter <code>meta-llama/Llama-3.1-8B-Instruct-Turbo</code> string from older examples is not the catalog ID. <code>deepseek-ai/DeepSeek-V4-Flash</code> was $0.09 / $0.18 with a 1M context and reasoning tags.</p>
+
+<h2>Routing policy</h2>
+<ul>
+  <li><strong>Default: Llama 3.1 8B Instruct Turbo.</strong> It is not a reasoning model, so the 400-token completion cap goes to visible answer text rather than hidden reasoning; first-token latency stays predictable and cost is the lowest in the catalog.</li>
+  <li><strong>Upgrade path:</strong> set <code>DEEPINFRA_HELP_MODEL=deepseek-ai/DeepSeek-V4-Flash</code> when answer quality matters more than cost. Nothing in the frontend changes; the health endpoint reports the pinned model.</li>
+  <li><strong>Never let the client choose the model.</strong> The request schema rejects unknown fields, and the relay builds the upstream payload with its own model, system prompt, temperature 0.2, <code>max_tokens</code>, and <code>stream_options</code>.</li>
+  <li><strong>No silent fallback</strong> to a more expensive model on error. Upstream 429/5xx errors map to 502/503 JSON; retrying is the caller's decision and stays inside the same rate limits.</li>
+</ul>
+
+<h2>Token and wallet math</h2>
+<p>Each accepted request reserves <code>estimatedPromptTokens + max_tokens</code> against both the per-IP and global daily token budgets before calling upstream. When the stream ends, the reservation is released and actual usage from the final usage chunk is charged. If the provider omits usage, the relay estimates prompt tokens from bytes and completion tokens from streamed characters, and flags the usage as estimated. A failed upstream call releases the reservation but still counts the request against request caps and the bucket, so retry storms are not free.</p>
+<p>Worst case at defaults — 400 global requests/day × (1,000 input + 400 output) tokens — is about <strong>$0.014/day</strong> on Llama 3.1 8B Turbo and <strong>$0.065/day</strong> on DeepSeek-V4-Flash. Per-IP caps (30 requests, 40k tokens) and the global token cap (400k) bind earlier in most abuse patterns. Hard ceilings in config clamp typos: <code>max_tokens ≤ 500</code>, input ≤ 8,000 chars, body ≤ 64 KiB, concurrency ≤ 32.</p>
+
+<h2>Measuring what users feel</h2>
+<p>Proxy overhead is not model latency. The relay's own overhead is measured against a mock upstream: +1.34 ms p50 and +1.86 ms p95 added TTFT across 15 paired runs. Real DeepInfra TTFT is intentionally not hard-coded on the site: shared serverless latency varies with model, queue depth, region, prompt length, and time of day. Run <code>cmd/ttftprobe</code> against your deployed relay with your own key and network path before quoting a number.</p>
+
+<h2>Rule</h2>
+<blockquote>The server owns the model, the prompt, the token cap, and the budget. The client gets to ask a question — and is told when to wait.</blockquote>
+
+          <nav class="doc-pager" aria-label="Pagination">
+            <a href="cors-is-not-a-boundary.html">← Previous: CORS boundaries</a>
+            <a href="../index.html#notes">Back to all notes →</a>
+          </nav>
+        </article>
+
+        <aside class="doc-aside" aria-label="At a glance">
+          <div class="aside-card">
+            <h2>At a glance</h2>
+            <ul>
+              <li><span>Default model</span>meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo</li>
+              <li><span>Price</span>$0.02 input / $0.04 output per 1M tokens</li>
+              <li><span>Upgrade</span>deepseek-ai/DeepSeek-V4-Flash ($0.09 / $0.18)</li>
+              <li><span>Caps</span>400 max_tokens · 4,000 input chars · 16 KiB body</li>
+            </ul>
+          </div>
+          <div class="aside-card">
+            <h2>Quick command</h2>
+            <div class="code-block">
+              <div class="code-head">
+                <span>Shell</span>
+                <button class="copy-btn" type="button" data-copy-target="#quick-cmd" aria-label="Copy quick command">Copy</button>
+              </div>
+              <pre><code id="quick-cmd">go run ./cmd/ttftprobe -url http://127.0.0.1:8787/api/help -runs 3 \
+  -prompt "Compare sshmesh vs raw SSH config"</code></pre>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="colophon">
+    <div class="shell footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+              <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+              <path d="M12 12.4 18.4 20"/>
+              <path d="M16.5 6.5 19.5 3.5"/>
+            </svg>
+          </span>
+          <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+        </a>
+        <p>API-first tooling, built as static HTML, CSS, and ES modules — hosted inference through DeepInfra and compatible APIs, no bundler, no analytics, no cookies.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <h2>Index</h2>
+          <ul>
+            <li><a href="../index.html#thesis">Architecture thesis</a></li>
+            <li><a href="../index.html#projects">Project matrix</a></li>
+            <li><a href="../index.html#benchmarks">Benchmarks &amp; receipts</a></li>
+            <li><a href="../index.html#notes">Field notes</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Dossiers</h2>
+          <ul>
+            <li><a href="../projects/sshmesh.html">sshmesh</a></li>
+            <li><a href="../projects/cpu-plus-plus.html">CPU++</a></li>
+            <li><a href="../projects/romanchat.html">RomanChat</a></li>
+            <li><a href="../projects/meshledger.html">MeshLedger</a></li>
+            <li><a href="../projects/meshhook.html">MeshHook</a></li>
+            <li><a href="../projects/tetramesh.html">TetraMesh</a></li>
+            <li><a href="../projects/tetra.html">Tetra</a></li>
+            <li><a href="../projects/prootadb.html">PRootADB</a></li>
+            <li><a href="../projects/linumac.html">Linumac</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Field notes</h2>
+          <ul>
+            <li><a href="../notes/tunnel-flaps.html">Tunnel flaps</a></li>
+            <li><a href="../notes/sqlite-wal-contention.html">WAL contention</a></li>
+            <li><a href="../notes/cors-is-not-a-boundary.html">CORS boundaries</a></li>
+            <li><a href="../notes/model-routing.html">Model routing</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="shell footer-base">
+      <p>© <span data-year>2026</span> RomanAILabs. Benchmarks are receipts, not warranties.</p>
+      <p class="footer-disclosure">Static site on GitHub Pages · <span>roman atlas · dec 2026</span> · Source on <a href="https://github.com/Roman-AI-Labs" rel="noopener">GitHub</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

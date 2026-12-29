@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0b0d">
+  <meta name="description" content="CPU++ dossier: zero-dependency C++20 distributed compute worker with deterministic Monte Carlo, Mandelbrot, and hash-sweep workloads, USB Android auto-discovery, and bit-exact results across x86_64 and aarch64.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+  <link rel="canonical" href="https://romanailabs.com/projects/cpu-plus-plus.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RomanAILabs">
+  <meta property="og:title" content="CPU++ — RomanAILabs dossier">
+  <meta property="og:description" content="CPU++ dossier: zero-dependency C++20 distributed compute worker with deterministic Monte Carlo, Mandelbrot, and hash-sweep workloads, USB Android auto-discovery, and bit-exact results across x86_64 and aarch64.">
+  <meta property="og:url" content="https://romanailabs.com/projects/cpu-plus-plus.html">
+  <meta name="twitter:card" content="summary">
+  <title>CPU++ — RomanAILabs dossier</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <script src="../theme-init.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <script type="module" src="../app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-menu-open="false">
+    <div class="shell header-inner">
+      <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+            <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+            <path d="M12 12.4 18.4 20"/>
+            <path d="M16.5 6.5 19.5 3.5"/>
+          </svg>
+        </span>
+        <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+      </a>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="../index.html#thesis">Thesis</a>
+        <a href="../index.html#projects">Projects</a>
+        <a href="../index.html#benchmarks">Benchmarks</a>
+        <a href="../index.html#notes">Field Notes</a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+          </svg>
+          <span class="theme-toggle-label" id="theme-toggle-label">LIGHT</span>
+        </button>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="doc-hero">
+      <div class="shell">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../index.html">RomanAILabs</a><span aria-hidden="true">/</span>
+          <a href="../index.html#projects">Projects</a><span aria-hidden="true">/</span>
+          <span aria-current="page">CPU++</span>
+        </nav>
+        <p class="kicker"><span class="kicker-index">P-02</span> Systems dossier / <span class="badge badge-live">live</span></p>
+        <h1>CPU++</h1>
+        <p class="doc-lede">One C++20 binary that is both coordinator and worker: deterministic workloads split into chunks, scheduled with EWMA-tuned in-flight windows over plain POSIX TCP, with automatic USB Android worker discovery through adb.</p>
+        <dl class="doc-meta">
+          <div><dt>Runtime</dt><dd>C++20 · POSIX TCP + adb USB bridge · threads only</dd></div>
+          <div><dt>Build</dt><dd><code>cmake -B build -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build -j</code></dd></div>
+          <div><dt>Targets</dt><dd>linux/amd64 · linux/arm64 · Termux aarch64</dd></div>
+          <div><dt>Status</dt><dd>live · built + benchmarked 2026-12-27; USB auto-discovery + run.sh at GitHub HEAD <code>61a80cf</code></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="doc-body">
+      <div class="shell doc-grid">
+        <article class="prose">
+
+<h2>What it does</h2>
+<p>CPU++ splits <code>montecarlo</code>, <code>mandelbrot</code>, and <code>hashsweep</code> into deterministic chunks and schedules them across a local thread pool and remote workers. One binary contains both roles: <code>cpu++ worker</code> listens on TCP; <code>cpu++ run</code> and <code>bench</code> coordinate. No Boost, no external libraries, no root, no Docker, and no built-in TLS — pair it with a LAN, Tailscale, or an SSH tunnel.</p>
+<p><strong>USB auto-connect (GitHub HEAD <code>61a80cf</code>).</strong> On every <code>run</code>/<code>bench</code>, CPU++ runs <code>adb devices -l</code>, picks authorized devices in <code>device</code> state, creates a temporary <code>adb -s &lt;serial&gt; forward tcp:0 tcp:&lt;port&gt;</code> tunnel (default remote port <code>9000</code>; override with <code>--usb-port</code>), and appends endpoints labelled <code>usb:&lt;serial&gt;</code> alongside any <code>--nodes</code> list. Temporary forwards are removed when the run finishes; missing adb or no device is skipped silently, and <code>--no-usb</code> or <code>CPUPP_NO_USB=1</code> opts out. <code>run.sh</code> is a one-command launcher that builds if needed, starts the worker daemon, and on Linux runs a background USB watcher maintaining <code>adb forward</code> (<code>127.0.0.1:19000</code> → Android <code>9000</code>) and <code>adb reverse</code> (Android <code>127.0.0.1:19001</code> → Linux <code>9000</code>); on Termux it holds <code>termux-wake-lock</code> and supports <code>status</code>, <code>link</code>, <code>stop</code>, <code>run</code>, and <code>bench</code>.</p>
+
+<h2>Workloads</h2>
+<div class="table-scroll" role="region" aria-label="CPU++ workloads" tabindex="0">
+  <table class="data-table">
+    <thead><tr><th scope="col">Workload</th><th scope="col">Default</th><th scope="col">Options</th><th scope="col">Determinism</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>montecarlo</code></th><td>2,000,000,000 samples · 5,000,000 per chunk (400 chunks)</td><td><code>--samples N</code></td><td>SplitMix64 seeded by <code>chunk_id</code>; 31-bit integer lattice points; 8-byte big-endian hit count per chunk.</td></tr>
+      <tr><th scope="row"><code>mandelbrot</code></th><td>1920×1080, 4096 iterations · 4 rows per chunk (270 chunks)</td><td><code>--width --height --max-iter</code></td><td>Q8.24 fixed-point escape-time iteration with integer palette; P6 PPM output.</td></tr>
+      <tr><th scope="row"><code>hashsweep</code></th><td>1,000,000,000 nonces, 5 leading zero hex digits · 5,000,000 per chunk (200 chunks)</td><td><code>--nonces N --zeros N</code> (1–16)</td><td>FNV-1a over the 8-byte big-endian nonce plus MurmurHash3 64-bit finalizer; ascending matches; digest independent of chunk size and placement.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>No workload uses floating point in its inner loop; the only float is the final pi estimate printed by the coordinator. That is why results are bit-exact across x86_64 and aarch64. In the 2026-12-27 benchmark configuration (400,000,000 samples, 256 chunks) both baseline and distributed runs produced FNV-1a digest <code>0x6dfbd5bc08aa1a9f</code>.</p>
+
+<h2>Scheduler, work stealing, and tail handling</h2>
+<ul>
+  <li><strong>Work stealing.</strong> A central pending deque feeds the local thread pool and one reader thread per remote worker; completions, disconnects, and heartbeat pongs wake the scheduler immediately. Any node with free in-flight capacity pulls the next chunk.</li>
+  <li><strong>Adaptive in-flight window.</strong> Local nodes use <code>window = local_threads</code>. A remote worker starts at its reported thread count and is resized after each result using EWMA estimates (α = 0.25): <code>pipeline = worker_threads × net_ewma / max(compute_ewma, 100 µs)</code>, <code>window = clamp(worker_threads + ceil(pipeline), 1, 4 × worker_threads)</code>. High-latency links stay fed without piling a deep queue onto a slow phone.</li>
+  <li><strong>Speculative tail hedging.</strong> Once the pending queue is empty, an idle fast node may duplicate an in-flight chunk from a slower node (each original is hedged at most once). Deterministic workloads make duplicates safe: the first result wins, later duplicates are discarded, and <code>bench</code> reports observed duplicate attempts and compute.</li>
+  <li><strong>Disconnect handling.</strong> EOF, a failed send, or a heartbeat timeout marks a node dead; unfinished chunks whose only live attempt was on that node are pushed back to the front of the pending queue. The dead node stays in the summary as <code>[down]</code> with a warning.</li>
+  <li><strong>Graceful shutdown.</strong> After completion or interruption the coordinator sends <code>SHUTDOWN</code> to live remotes, joins reader threads, and stops local pool work; cleanup time is excluded from wall time.</li>
+  <li><strong>Auth.</strong> Optional shared <code>--token</code> (up to 1024 bytes) is checked during <code>HELLO</code>. It is a shared secret, not transport encryption.</li>
+</ul>
+
+<h2>CLI reference</h2>
+<div class="code-block">
+  <div class="code-head">
+    <span>Usage</span>
+    <button class="copy-btn" type="button" data-copy-target="#cpu-cli" aria-label="Copy CPU++ CLI reference">Copy</button>
+  </div>
+  <pre><code id="cpu-cli"># one-command launcher (builds if needed, starts worker + USB watcher)
+./run.sh [start|status|link|stop|run ...|bench ...|build]
+
+cpu++ worker --port &lt;PORT&gt; [--threads &lt;N|auto&gt;] [--token &lt;SECRET&gt;] [--bind &lt;ADDR&gt;]
+
+cpu++ run [--workload &lt;montecarlo|mandelbrot|hashsweep&gt;] [--nodes &lt;ip:port,...&gt;] \
+  [--local-threads &lt;N|auto&gt;] [--chunk-size N] [--token &lt;SECRET&gt;] \
+  [--output &lt;FILE&gt;] [--usb | --no-usb] [--usb-port PORT] \
+  [--shutdown-workers] [workload options] [--no-tui]
+
+cpu++ bench --nodes &lt;ip:port,...&gt; [--workload &lt;mandelbrot|montecarlo|hashsweep&gt;] \
+  [--local-threads &lt;N|auto&gt;] [--chunk-size N] [--token &lt;SECRET&gt;] \
+  [--usb | --no-usb] [--usb-port PORT] [workload options] [--no-tui]
+
+# workload options: --samples N | --width W --height H --max-iter N | --nonces N --zeros N
+cpu++ --help | --version</code></pre>
+</div>
+
+<h2>Build</h2>
+<div class="code-block">
+  <div class="code-head">
+    <span>Linux / Termux</span>
+    <button class="copy-btn" type="button" data-copy-target="#cpu-build" aria-label="Copy CPU++ build commands">Copy</button>
+  </div>
+  <pre><code id="cpu-build"># Linux
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+./build/cpu++ --version
+
+# Termux (Android aarch64)
+pkg install clang cmake adb
+./run.sh                 # builds, starts worker, holds wake lock
+# one-line fallback: clang++ -std=c++20 -O3 -pthread src/*.cpp -o cpu++</code></pre>
+</div>
+
+<h2>Receipt — 2026-12-27, 8-core x86_64</h2>
+<div class="table-scroll" role="region" aria-label="CPU++ benchmark receipts" tabindex="0">
+  <table class="data-table">
+    <thead><tr><th scope="col">Configuration</th><th scope="col" class="num">Baseline</th><th scope="col" class="num">Distributed</th><th scope="col" class="num">Speedup</th><th scope="col" class="num">Overhead / task</th><th scope="col">Digest</th></tr></thead>
+    <tbody>
+      <tr><td>1 local thread vs. 1 local + 1 remote</td><td class="num">1.826 s</td><td class="num">0.880 s</td><td class="num strong">2.07×</td><td class="num">0.18 ms</td><td><span class="badge badge-verified">bit-exact</span></td></tr>
+      <tr><td>4 local vs. 4 local + 4 remote</td><td class="num">0.602 s</td><td class="num">0.431 s</td><td class="num strong">1.40×</td><td class="num">0.76 ms</td><td><span class="badge badge-verified">bit-exact</span></td></tr>
+      <tr><td>4 local vs. 4 local + 8 remote (12 threads on 8 cores)</td><td class="num">0.481 s</td><td class="num">0.489 s</td><td class="num warn">0.98×</td><td class="num">1.93 ms</td><td><span class="badge badge-verified">bit-exact</span></td></tr>
+    </tbody>
+  </table>
+</div>
+<p>Commands: <code>./build/cpu++ worker --port 9000 --threads 4 &amp;</code> then <code>./build/cpu++ bench --nodes 127.0.0.1:9000 --local-threads 4 --no-tui</code>. Loopback shares the same physical cores, so an oversubscribed run can score below 1×. Real gains need a second host or a phone on the LAN or Tailscale. The 12-thread row is included on purpose: it shows the measurement catching contention instead of hiding it. That benchmark used <code>--samples 400000000 --chunk-size 1562500</code> (256 chunks); repository defaults are now 2,000,000,000 samples over 400 chunks.</p>
+<p><strong>2026-12-28 build check (aarch64, Termux → Ubuntu 24.04 PRoot, GCC 13):</strong> compiled the GitHub HEAD (<code>61a80cf</code>) with <code>g++ -std=c++20 -O2 -pthread -Isrc src/*.cpp</code> and the core test binary: <code>All core tests passed.</code> The integration script passed 59 of 67 assertions; all 8 failures were x86_64-only regex expectations in <code>tests/integration.sh</code> on this aarch64 host, not protocol or workload failures (USB discovery, auth, bench digests, disconnect requeue, shutdown, and local fallback checks all passed).</p>
+
+<h2>Limits</h2>
+<ul>
+  <li>POSIX sockets only (Linux/Android). The worker listens on IPv4 <code>0.0.0.0:&lt;port&gt;</code> by default; IPv6 <code>[addr]:port</code> endpoints are accepted on the client side. No Windows support.</li>
+  <li>No transport encryption in the CPUP protocol. Run it on a trusted network, Tailscale, or an SSH tunnel; token auth is not a substitute for TLS. A worker executes any task from an authenticated coordinator — no sandbox or cgroup; only connect trusted coordinators.</li>
+  <li>Bounded inputs: images up to 64,000,000 pixels (dimension ≤ 16,384), frame payloads up to 64 MiB, at most 1,000,000 chunks, token up to 1024 bytes.</li>
+  <li>Not a general job scheduler: three built-in workloads, one workload per run, no persistence, no cross-run queue, one coordinator per worker at a time. <code>run</code> speedup is an estimate; <code>bench</code> measures a real local-only baseline.</li>
+</ul>
+
+          <nav class="doc-pager" aria-label="Pagination">
+            <a href="sshmesh.html">← Previous: sshmesh</a>
+            <a href="romanchat.html">Next: RomanChat →</a>
+          </nav>
+        </article>
+
+        <aside class="doc-aside" aria-label="At a glance">
+          <div class="aside-card">
+            <h2>At a glance</h2>
+            <ul>
+              <li><span>Status</span>live</li>
+              <li><span>Repo</span><a href="https://github.com/Roman-AI-Labs/CPU-PlusPlus" rel="noopener">Roman-AI-Labs/CPU-PlusPlus</a> · HEAD <code>61a80cf</code></li>
+              <li><span>Interface</span>worker / run / bench CLI + run.sh</li>
+              <li><span>Protocol</span>CPUP over TCP + adb USB bridge · optional token</li>
+              <li><span>Last check</span>3 bench runs 2026-12-27 · aarch64 build + core tests 2026-12-28</li>
+            </ul>
+          </div>
+          <div class="aside-card">
+            <h2>Quick command</h2>
+            <div class="code-block">
+              <div class="code-head">
+                <span>Shell</span>
+                <button class="copy-btn" type="button" data-copy-target="#quick-cmd" aria-label="Copy quick command">Copy</button>
+              </div>
+              <pre><code id="quick-cmd">cmake -B build -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build -j &amp;&amp; ctest --test-dir build --output-on-failure</code></pre>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="colophon">
+    <div class="shell footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+              <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+              <path d="M12 12.4 18.4 20"/>
+              <path d="M16.5 6.5 19.5 3.5"/>
+            </svg>
+          </span>
+          <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+        </a>
+        <p>API-first tooling, built as static HTML, CSS, and ES modules — hosted inference through DeepInfra and compatible APIs, no bundler, no analytics, no cookies.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <h2>Index</h2>
+          <ul>
+            <li><a href="../index.html#thesis">Architecture thesis</a></li>
+            <li><a href="../index.html#projects">Project matrix</a></li>
+            <li><a href="../index.html#benchmarks">Benchmarks &amp; receipts</a></li>
+            <li><a href="../index.html#notes">Field notes</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Dossiers</h2>
+          <ul>
+            <li><a href="../projects/sshmesh.html">sshmesh</a></li>
+            <li><a href="../projects/cpu-plus-plus.html">CPU++</a></li>
+            <li><a href="../projects/romanchat.html">RomanChat</a></li>
+            <li><a href="../projects/meshledger.html">MeshLedger</a></li>
+            <li><a href="../projects/meshhook.html">MeshHook</a></li>
+            <li><a href="../projects/tetramesh.html">TetraMesh</a></li>
+            <li><a href="../projects/tetra.html">Tetra</a></li>
+            <li><a href="../projects/prootadb.html">PRootADB</a></li>
+            <li><a href="../projects/linumac.html">Linumac</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Field notes</h2>
+          <ul>
+            <li><a href="../notes/tunnel-flaps.html">Tunnel flaps</a></li>
+            <li><a href="../notes/sqlite-wal-contention.html">WAL contention</a></li>
+            <li><a href="../notes/cors-is-not-a-boundary.html">CORS boundaries</a></li>
+            <li><a href="../notes/model-routing.html">Model routing</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="shell footer-base">
+      <p>© <span data-year>2026</span> RomanAILabs. Benchmarks are receipts, not warranties.</p>
+      <p class="footer-disclosure">Static site on GitHub Pages · <span>roman atlas · dec 2026</span> · Source on <a href="https://github.com/Roman-AI-Labs" rel="noopener">GitHub</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

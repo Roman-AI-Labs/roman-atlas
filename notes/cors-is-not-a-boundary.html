@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0b0d">
+  <meta name="description" content="Field note: Origin and Referer allowlists are a browser boundary, not access control. How the help relay layers IP buckets, daily budgets, caps, and proxy trust.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+  <link rel="canonical" href="https://romanailabs.com/notes/cors-is-not-a-boundary.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RomanAILabs">
+  <meta property="og:title" content="CORS and Origin checks are not authentication — RomanAILabs field note">
+  <meta property="og:description" content="Field note: Origin and Referer allowlists are a browser boundary, not access control. How the help relay layers IP buckets, daily budgets, caps, and proxy trust.">
+  <meta property="og:url" content="https://romanailabs.com/notes/cors-is-not-a-boundary.html">
+  <meta name="twitter:card" content="summary">
+  <title>CORS and Origin checks are not authentication — RomanAILabs field note</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <script src="../theme-init.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <script type="module" src="../app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-menu-open="false">
+    <div class="shell header-inner">
+      <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+            <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+            <path d="M12 12.4 18.4 20"/>
+            <path d="M16.5 6.5 19.5 3.5"/>
+          </svg>
+        </span>
+        <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+      </a>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="../index.html#thesis">Thesis</a>
+        <a href="../index.html#projects">Projects</a>
+        <a href="../index.html#benchmarks">Benchmarks</a>
+        <a href="../index.html#notes">Field Notes</a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+          </svg>
+          <span class="theme-toggle-label" id="theme-toggle-label">LIGHT</span>
+        </button>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="doc-hero">
+      <div class="shell">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../index.html">RomanAILabs</a><span aria-hidden="true">/</span>
+          <a href="../index.html#notes">Field notes</a><span aria-hidden="true">/</span>
+          <span aria-current="page">N-03 / Web boundary</span>
+        </nav>
+        <p class="kicker"><span class="kicker-index">N-03</span> Field note / Web boundary / <span class="badge badge-neutral">3 min</span></p>
+        <h1>CORS and Origin checks are not authentication</h1>
+        <p class="doc-lede">An Origin allowlist tells browsers which pages may call your endpoint. It tells you nothing about who is holding curl.</p>
+        <dl class="doc-meta">
+          <div><dt>Scope</dt><dd>Help relay /api/help</dd></div>
+          <div><dt>Evidence</dt><dd><code>checkOrigin</code> · <code>clientIP</code> · 429 envelopes</dd></div>
+          <div><dt>Rule</dt><dd>Browser boundary ≠ access control</dd></div>
+          <div><dt>Read</dt><dd>3 min</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="doc-body">
+      <div class="shell doc-grid">
+        <article class="prose">
+
+<h2>Symptom</h2>
+<p>A public AI relay gets hit from a script outside any browser. The <code>Origin</code> header is missing or forged. An allowlist that only rejects “wrong” origins blocks cross-site browser abuse but does nothing to the script.</p>
+
+<h2>What Origin checks actually do</h2>
+<ul>
+  <li>Browsers attach <code>Origin</code> to cross-origin POSTs and enforce CORS preflights. Exact <code>scheme://host[:port]</code> matching stops random sites from spending your model budget through a visitor's browser.</li>
+  <li>Non-browser clients can omit or forge <code>Origin</code> and <code>Referer</code> freely. Missing <code>Origin</code> is normal for curl and server-side probes, so the relay allows it by default and offers <code>HELP_REQUIRE_ORIGIN=true</code> for browser-only deployments.</li>
+  <li><code>Origin: null</code> (sandboxed iframes, <code>file://</code>) is rejected, not treated as absent. Disallowed origins never receive <code>Access-Control-Allow-Origin</code>, and every response carries <code>Vary: Origin</code>.</li>
+  <li><code>Referer</code> is a fallback only when <code>Origin</code> is absent. It is forgeable and often stripped, so it is matched by exact origin when present.</li>
+</ul>
+
+<h2>What actually protects the budget</h2>
+<ul>
+  <li><strong>Per-IP token bucket</strong> (5/min, burst 2) plus an <strong>8s cooldown</strong> between accepted turns, keyed on the client address.</li>
+  <li><strong>Daily caps</strong> per IP and globally on both requests and tokens (30 requests / 40k tokens per IP; 400 requests / 400k tokens global by default), with token reservations held before the upstream call and settled from stream usage.</li>
+  <li><strong>Payload limits:</strong> JSON content type required, 16 KiB body cap, 4,000 input characters, 8 messages max, user/assistant roles only, last message must be user, unknown fields rejected. System prompt and model are pinned server-side.</li>
+  <li><strong>Concurrency cap</strong> and structured 429/503 responses with <code>Retry-After</code> and a quota snapshot, so the widget can show cooldown state instead of guessing.</li>
+  <li><strong>Optional Turnstile hook</strong> that fails closed when configured and the verifier errors.</li>
+</ul>
+
+<h2>The proxy trap</h2>
+<p>Rate limiting by IP is only as good as the IP you read. <code>X-Forwarded-For</code> is client-appendable: the leftmost value is whatever the caller sent. The relay ignores forwarding headers unless <code>HELP_TRUST_PROXY=true</code>, and then prefers <code>X-Real-IP</code> set by our own proxy, falling back to the rightmost <code>X-Forwarded-For</code> hop. The Caddy and Nginx snippets overwrite <code>X-Real-IP</code> with the connecting address, and the relay binds to loopback so the header cannot be injected from outside.</p>
+
+<h2>Rule</h2>
+<blockquote>Use Origin checks to fence browsers, not to authenticate callers. Put budgets, caps, and a trusted proxy between the internet and your API key.</blockquote>
+
+          <nav class="doc-pager" aria-label="Pagination">
+            <a href="sqlite-wal-contention.html">← Previous: WAL contention</a>
+            <a href="model-routing.html">Next: Model routing →</a>
+          </nav>
+        </article>
+
+        <aside class="doc-aside" aria-label="At a glance">
+          <div class="aside-card">
+            <h2>At a glance</h2>
+            <ul>
+              <li><span>Default origins</span>romanailabs.com, www, localhost:8080, 127.0.0.1:8787</li>
+              <li><span>Missing Origin</span>Allowed unless HELP_REQUIRE_ORIGIN=true</li>
+              <li><span>Proxy trust</span>Off by default; rightmost XFF or X-Real-IP</li>
+              <li><span>Layers</span>Bucket + cooldown + daily caps + token reserve</li>
+            </ul>
+          </div>
+          <div class="aside-card">
+            <h2>Quick command</h2>
+            <div class="code-block">
+              <div class="code-head">
+                <span>Shell</span>
+                <button class="copy-btn" type="button" data-copy-target="#quick-cmd" aria-label="Copy quick command">Copy</button>
+              </div>
+              <pre><code id="quick-cmd">curl -i -X POST http://127.0.0.1:8787/api/help \
+  -H 'Content-Type: application/json' \
+  -d '{"messages":[{"role":"user","content":"Where does RomanChat run?"}]}'</code></pre>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="colophon">
+    <div class="shell footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+              <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+              <path d="M12 12.4 18.4 20"/>
+              <path d="M16.5 6.5 19.5 3.5"/>
+            </svg>
+          </span>
+          <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+        </a>
+        <p>API-first tooling, built as static HTML, CSS, and ES modules — hosted inference through DeepInfra and compatible APIs, no bundler, no analytics, no cookies.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <h2>Index</h2>
+          <ul>
+            <li><a href="../index.html#thesis">Architecture thesis</a></li>
+            <li><a href="../index.html#projects">Project matrix</a></li>
+            <li><a href="../index.html#benchmarks">Benchmarks &amp; receipts</a></li>
+            <li><a href="../index.html#notes">Field notes</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Dossiers</h2>
+          <ul>
+            <li><a href="../projects/sshmesh.html">sshmesh</a></li>
+            <li><a href="../projects/cpu-plus-plus.html">CPU++</a></li>
+            <li><a href="../projects/romanchat.html">RomanChat</a></li>
+            <li><a href="../projects/meshledger.html">MeshLedger</a></li>
+            <li><a href="../projects/meshhook.html">MeshHook</a></li>
+            <li><a href="../projects/tetramesh.html">TetraMesh</a></li>
+            <li><a href="../projects/tetra.html">Tetra</a></li>
+            <li><a href="../projects/prootadb.html">PRootADB</a></li>
+            <li><a href="../projects/linumac.html">Linumac</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Field notes</h2>
+          <ul>
+            <li><a href="../notes/tunnel-flaps.html">Tunnel flaps</a></li>
+            <li><a href="../notes/sqlite-wal-contention.html">WAL contention</a></li>
+            <li><a href="../notes/cors-is-not-a-boundary.html">CORS boundaries</a></li>
+            <li><a href="../notes/model-routing.html">Model routing</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="shell footer-base">
+      <p>© <span data-year>2026</span> RomanAILabs. Benchmarks are receipts, not warranties.</p>
+      <p class="footer-disclosure">Static site on GitHub Pages · <span>roman atlas · dec 2026</span> · Source on <a href="https://github.com/Roman-AI-Labs" rel="noopener">GitHub</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

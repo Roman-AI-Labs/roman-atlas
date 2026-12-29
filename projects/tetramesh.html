@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0b0d">
+  <meta name="description" content="TetraMesh dossier: bidirectional distributed compute between an Android phone and a PC over Wi-Fi or USB with mutual-TLS TMP, Ed25519 pairing, allowlisted workloads, and a two-switch Android app.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+  <link rel="canonical" href="https://romanailabs.com/projects/tetramesh.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RomanAILabs">
+  <meta property="og:title" content="TetraMesh — RomanAILabs dossier">
+  <meta property="og:description" content="TetraMesh dossier: bidirectional distributed compute between an Android phone and a PC over Wi-Fi or USB with mutual-TLS TMP, Ed25519 pairing, allowlisted workloads, and a two-switch Android app.">
+  <meta property="og:url" content="https://romanailabs.com/projects/tetramesh.html">
+  <meta name="twitter:card" content="summary">
+  <title>TetraMesh — RomanAILabs dossier</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <script src="../theme-init.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <script type="module" src="../app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-menu-open="false">
+    <div class="shell header-inner">
+      <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+            <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+            <path d="M12 12.4 18.4 20"/>
+            <path d="M16.5 6.5 19.5 3.5"/>
+          </svg>
+        </span>
+        <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+      </a>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="../index.html#thesis">Thesis</a>
+        <a href="../index.html#projects">Projects</a>
+        <a href="../index.html#benchmarks">Benchmarks</a>
+        <a href="../index.html#notes">Field Notes</a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+          </svg>
+          <span class="theme-toggle-label" id="theme-toggle-label">LIGHT</span>
+        </button>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="doc-hero">
+      <div class="shell">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../index.html">RomanAILabs</a><span aria-hidden="true">/</span>
+          <a href="../index.html#projects">Projects</a><span aria-hidden="true">/</span>
+          <span aria-current="page">TetraMesh</span>
+        </nav>
+        <p class="kicker"><span class="kicker-index">P-06</span> Systems dossier / <span class="badge badge-live">live</span></p>
+        <h1>TetraMesh</h1>
+        <p class="doc-lede">Bidirectional distributed compute between an Android phone and a PC over Wi-Fi or USB: mutual-TLS TMP, Ed25519 pairing, an allowlisted workload executor, and a two-switch Android app.</p>
+        <dl class="doc-meta">
+          <div><dt>Runtime</dt><dd>Rust workspace · TLS 1.3 mutual auth · TMP</dd></div>
+          <div><dt>Build</dt><dd><code>cargo build --release -p tetramesh-desktop --bin tetramesh-launcher</code></dd></div>
+          <div><dt>Targets</dt><dd>Android arm64 · Linux desktop · Wi-Fi + USB/ADB</dd></div>
+          <div><dt>Status</dt><dd>live · host tests 287 passed, 2026-12-27</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="doc-body">
+      <div class="shell doc-grid">
+        <article class="prose">
+
+<h2>What it does</h2>
+<p>TetraMesh shares compute <strong>both ways</strong> between an Android phone and a PC over Wi-Fi or USB. The Android app stays deliberately tiny: two switches (<em>Boost over Wi-Fi</em> and <em>Boost over USB</em>), shared phone and PC resources, and verified boost results in each direction. Bluetooth is removed entirely — there is no Bluetooth code, UI, or permission in the Android app.</p>
+<ul>
+  <li><strong>Boost over Wi-Fi.</strong> The phone discovers the PC helper on the LAN (UDP broadcast on port <code>15560</code>, or an optional manual PC address), exchanges pairing certificates, then sends a verified warmup/compute job phone → PC over mutual-TLS TMP (PC worker on TCP <code>15558</code>). The PC coordinator connects back to the phone worker (TCP <code>15555</code>) and sends a verified job PC → phone automatically every 30 seconds.</li>
+  <li><strong>Boost over USB.</strong> The PC helper bridges both devices over ADB (<code>adb forward</code> / <code>adb reverse</code>), auto-pairs, connects the phone worker, and runs the same two-way boost jobs. The phone can also call the PC's allowlisted <code>/api/peer_boost</code> over the reverse tunnel.</li>
+  <li><strong>Shared resources.</strong> Both UIs show measured phone/PC CPU cores, memory, total cluster resources, and the last verified job in both directions.</li>
+  <li><strong>Persistent pairing.</strong> Each side keeps its Ed25519 identity and pinned peer certificates on disk, so a paired phone and PC reconnect over Wi-Fi after restarts without re-pairing.</li>
+  <li><strong>Minimal permissions.</strong> No Bluetooth, camera, location, contacts, or storage permissions.</li>
+</ul>
+
+<h2>Workspace layout</h2>
+<div class="table-scroll" role="region" aria-label="TetraMesh crates" tabindex="0">
+  <table class="data-table">
+    <thead><tr><th scope="col">Crate / directory</th><th scope="col">Role</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>tetramesh-core</code></th><td>Shared domain types, workload registry, integrity hashes.</td></tr>
+      <tr><th scope="row"><code>tetramesh-transport</code></th><td>Exact-pin mutual TLS, pairing payloads, trust store, TMP framing, USB/Wi-Fi transport helpers.</td></tr>
+      <tr><th scope="row"><code>tetramesh-scheduler</code></th><td>PhaseLink scheduler: worker selection, execution modes, recovery strategies.</td></tr>
+      <tr><th scope="row"><code>tetramesh-runtime</code></th><td>Allowlisted deterministic executor (19 operations), resource budgets, optional TetraKernel dynamic loading with software fallback.</td></tr>
+      <tr><th scope="row"><code>tetramesh-android</code></th><td>Worker backend, JNI bridge, outbound peer client, measured device capabilities.</td></tr>
+      <tr><th scope="row"><code>tetramesh-desktop</code></th><td>PC coordinator, peer worker, launcher, telemetry, recovery history.</td></tr>
+      <tr><th scope="row"><code>tetramesh-bench</code> · <code>tetramesh-fuzz</code></th><td>Benchmark harness and fuzz targets.</td></tr>
+      <tr><th scope="row"><code>android/</code> · <code>desktop/</code></th><td>Kotlin + Compose app and Tauri/React dashboard frontend.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Security model</h2>
+<ul>
+  <li><strong>Transport.</strong> TLS 1.3 mutual authentication with exact certificate pinning (SHA-256 fingerprint match, no CA hierarchy; handshake signatures still verified by rustls defaults) and ALPN <code>tmp/1.0</code>. Unpinned peers are rejected.</li>
+  <li><strong>Pairing.</strong> Ed25519 device identities, QR pairing payload parsing with tamper and invalid-input rejection, <code>TrustStore::pin</code>, and <code>revoke_device</code> which removes the pinned certificate, drops live sessions, and deregisters the worker.</li>
+  <li><strong>TMP hardening.</strong> Replay protection checks protocol version, recipient, session id, and monotonic sequence numbers (rejecting replay, duplicate, and gap). Message size is capped at 64 MiB and zlib inflation is bounded to reject zip bombs.</li>
+  <li><strong>Execution.</strong> Only allowlisted deterministic operations run (matrix multiply/add, vector dot/norm, hashes, checksum, compression, tensor reshape/slice/normalize, image resize/filter) with per-job memory, output, and CPU budgets — no arbitrary code execution.</li>
+  <li><strong>TetraKernel.</strong> Optional dynamic loading (<code>dlopen</code>) with a <code>TK_DISABLE</code>/<code>TK_ENABLE</code> kill-switch, ABI version check, and silent software fallback on any error.</li>
+</ul>
+
+<h2>Build and run</h2>
+<div class="code-block">
+  <div class="code-head">
+    <span>Shell</span>
+    <button class="copy-btn" type="button" data-copy-target="#tetramesh-build" aria-label="Copy TetraMesh build commands">Copy</button>
+  </div>
+  <pre><code id="tetramesh-build">cargo build --release -p tetramesh-desktop --bin tetramesh-launcher
+./target/release/tetramesh-launcher --no-browser
+
+# Host-level workspace tests (no phone required)
+cargo test --workspace --offline</code></pre>
+</div>
+<p>The Android APK needs an Android SDK/NDK and the Rust <code>aarch64-linux-android</code> target: build <code>libtetramesh.so</code> with <code>--features jni-bridge</code>, copy it into <code>android/app/src/main/jniLibs/arm64-v8a/</code>, then run <code>./gradlew assembleRelease</code> in <code>android/</code>. That device build was not executed in this pass.</p>
+
+<h2>Verification receipt — 2026-12-27</h2>
+<p>Fresh host-level run from the local <code>tetra_mesh/</code> tree (Rust 1.100.0, offline, no phone attached): <code>cargo test --workspace --offline</code> → <strong>287 passed, 0 failed</strong> across 19 test binaries — transport 52, scheduler 47, runtime 41, android 57, desktop 62 plus launcher 3 and <code>e2e_remote</code> 17, core 5, fuzz 3. The end-to-end suite exercises two-way QR pairing, real mutual TLS on loopback, capability negotiation, remote matrix-multiply dispatch, checksum verification, measured speedup, and revocation of unpinned peers.</p>
+<div class="callout">
+  <p><strong>Honest limits</strong>No physical Android device, ADB bridge, or NDK/Gradle build was executed in this verification pass; desktop TypeScript/Vite build was not run because <code>node_modules</code> is absent; <code>cargo audit</code> is not installed. TetraMesh does not have its own standalone GitHub repository — it lives under <a href="https://github.com/Roman-AI-Labs/Tetra-Lang/tree/main/tetra_mesh" rel="noopener">Roman-AI-Labs/Tetra-Lang/tetra_mesh</a>. As of 2026-12-28, GitHub <code>main</code> (<code>c28e018</code>) includes the Simple Mode two-way Wi-Fi/USB flow and matches the local tree except for the built APK artifact.</p>
+</div>
+
+          <nav class="doc-pager" aria-label="Pagination">
+            <a href="meshhook.html">← Previous: MeshHook</a>
+            <a href="tetra.html">Next: Tetra →</a>
+          </nav>
+        </article>
+
+        <aside class="doc-aside" aria-label="At a glance">
+          <div class="aside-card">
+            <h2>At a glance</h2>
+            <ul>
+              <li><span>Status</span>live (host tests)</li>
+              <li><span>Repo</span><a href="https://github.com/Roman-AI-Labs/Tetra-Lang/tree/main/tetra_mesh" rel="noopener">Roman-AI-Labs/Tetra-Lang · tetra_mesh/</a></li>
+              <li><span>Interface</span>Desktop launcher + Android app + TMP</li>
+              <li><span>Workspace</span>8 crates · core, transport, scheduler, runtime, android, desktop, bench, fuzz</li>
+              <li><span>Last check</span>cargo test --workspace --offline: 287 passed, 0 failed</li>
+              <li><span>Hardware</span>physical Android/NDK build not run here</li>
+            </ul>
+          </div>
+          <div class="aside-card">
+            <h2>Quick command</h2>
+            <div class="code-block">
+              <div class="code-head">
+                <span>Shell</span>
+                <button class="copy-btn" type="button" data-copy-target="#quick-cmd" aria-label="Copy quick command">Copy</button>
+              </div>
+              <pre><code id="quick-cmd">cargo test --workspace --offline   # in tetra_mesh/</code></pre>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="colophon">
+    <div class="shell footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+              <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+              <path d="M12 12.4 18.4 20"/>
+              <path d="M16.5 6.5 19.5 3.5"/>
+            </svg>
+          </span>
+          <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+        </a>
+        <p>API-first tooling, built as static HTML, CSS, and ES modules — hosted inference through DeepInfra and compatible APIs, no bundler, no analytics, no cookies.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <h2>Index</h2>
+          <ul>
+            <li><a href="../index.html#thesis">Architecture thesis</a></li>
+            <li><a href="../index.html#projects">Project matrix</a></li>
+            <li><a href="../index.html#benchmarks">Benchmarks &amp; receipts</a></li>
+            <li><a href="../index.html#notes">Field notes</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Dossiers</h2>
+          <ul>
+            <li><a href="../projects/sshmesh.html">sshmesh</a></li>
+            <li><a href="../projects/cpu-plus-plus.html">CPU++</a></li>
+            <li><a href="../projects/romanchat.html">RomanChat</a></li>
+            <li><a href="../projects/meshledger.html">MeshLedger</a></li>
+            <li><a href="../projects/meshhook.html">MeshHook</a></li>
+            <li><a href="../projects/tetramesh.html">TetraMesh</a></li>
+            <li><a href="../projects/tetra.html">Tetra</a></li>
+            <li><a href="../projects/prootadb.html">PRootADB</a></li>
+            <li><a href="../projects/linumac.html">Linumac</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Field notes</h2>
+          <ul>
+            <li><a href="../notes/tunnel-flaps.html">Tunnel flaps</a></li>
+            <li><a href="../notes/sqlite-wal-contention.html">WAL contention</a></li>
+            <li><a href="../notes/cors-is-not-a-boundary.html">CORS boundaries</a></li>
+            <li><a href="../notes/model-routing.html">Model routing</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="shell footer-base">
+      <p>© <span data-year>2026</span> RomanAILabs. Benchmarks are receipts, not warranties.</p>
+      <p class="footer-disclosure">Static site on GitHub Pages · <span>roman atlas · dec 2026</span> · Source on <a href="https://github.com/Roman-AI-Labs" rel="noopener">GitHub</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

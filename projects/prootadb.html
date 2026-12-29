@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0b0d">
+  <meta name="description" content="PRootADB dossier: Python 3 standard-library CLI and OpenCode plugin for Android wireless debugging from Termux, Ubuntu PRoot, or Linux, with stable --json output and runtime verification.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+  <link rel="canonical" href="https://romanailabs.com/projects/prootadb.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RomanAILabs">
+  <meta property="og:title" content="PRootADB — RomanAILabs dossier">
+  <meta property="og:description" content="PRootADB dossier: Python 3 standard-library CLI and OpenCode plugin for Android wireless debugging from Termux, Ubuntu PRoot, or Linux, with stable --json output and runtime verification.">
+  <meta property="og:url" content="https://romanailabs.com/projects/prootadb.html">
+  <meta name="twitter:card" content="summary">
+  <title>PRootADB — RomanAILabs dossier</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <script src="../theme-init.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <script type="module" src="../app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-menu-open="false">
+    <div class="shell header-inner">
+      <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+            <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+            <path d="M12 12.4 18.4 20"/>
+            <path d="M16.5 6.5 19.5 3.5"/>
+          </svg>
+        </span>
+        <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+      </a>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="../index.html#thesis">Thesis</a>
+        <a href="../index.html#projects">Projects</a>
+        <a href="../index.html#benchmarks">Benchmarks</a>
+        <a href="../index.html#notes">Field Notes</a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+          </svg>
+          <span class="theme-toggle-label" id="theme-toggle-label">LIGHT</span>
+        </button>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="doc-hero">
+      <div class="shell">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../index.html">RomanAILabs</a><span aria-hidden="true">/</span>
+          <a href="../index.html#projects">Projects</a><span aria-hidden="true">/</span>
+          <span aria-current="page">PRootADB</span>
+        </nav>
+        <p class="kicker"><span class="kicker-index">P-08</span> Languages &amp; tools dossier / <span class="badge badge-live">live</span></p>
+        <h1>PRootADB</h1>
+        <p class="doc-lede">Android wireless debugging from Termux, Ubuntu PRoot, or desktop Linux — a Python 3 standard-library CLI and OpenCode plugin that wraps adb in a safe, agent-readable workflow.</p>
+        <dl class="doc-meta">
+          <div><dt>Runtime</dt><dd>Python 3.10+ · standard library only · adb</dd></div>
+          <div><dt>Install</dt><dd><code>scripts/install.sh</code> or <code>python3 -m prootadb</code></dd></div>
+          <div><dt>Targets</dt><dd>Termux → Ubuntu PRoot · Linux (wireless ADB)</dd></div>
+          <div><dt>Status</dt><dd>live · 296 tests (291 passed, 5 real-device skipped), 2026-12-27</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="doc-body">
+      <div class="shell doc-grid">
+        <article class="prose">
+
+<h2>What it does</h2>
+<p>PRootADB is a standalone Python 3 command-line tool that makes Android development inside <strong>Termux → Ubuntu PRoot</strong> (and on standard Linux) feel like desktop Android development. It wraps the official Android Debug Bridge (<code>adb</code>) in a predictable workflow:</p>
+<ul>
+  <li>Official pairing-code flow and wireless connect/reconnect — never bypassed.</li>
+  <li>Install, launch, stop, restart, inspect, and uninstall APKs, with runtime verification.</li>
+  <li>APK inspection: package, version, SDK levels, label, launchable activity, signing certificate.</li>
+  <li>Gradle build + deploy with an explicit <code>--yes</code> confirmation gate, because Gradle executes project code.</li>
+  <li>Bounded, package-filtered logs and crash-buffer surfacing for startup failures.</li>
+  <li>Flaky wireless recovery with bounded retries and exponential backoff.</li>
+  <li>A stable <code>--json</code> interface plus a managed, removable <code>AGENTS.md</code> section for OpenCode and other AI agents.</li>
+</ul>
+
+<h2>Agent-first contract</h2>
+<ul>
+  <li><strong>One JSON document on stdout, diagnostics on stderr.</strong> No mixed output, no scraping human tables.</li>
+  <li><strong>Stable error codes, hints, and exit codes</strong> so an agent knows whether to ask for an RSA prompt, re-pair, choose a device, fix the build, or read logs.</li>
+  <li><strong>Runtime verification instead of optimistic claims.</strong> <code>install</code> verifies with <code>pm path</code>; <code>launch</code> confirms the process or resumed activity is actually running; <code>logs --package</code> reads the crash buffer when the app is not running. An installed APK is never reported as “working”.</li>
+  <li><strong>Secrets stay out of the loop.</strong> Pairing codes are transient secrets: never stored, never logged, redacted even if adb echoes them back.</li>
+  <li><strong>Human-in-the-loop where it belongs.</strong> Ambiguous devices, unauthorized devices, missing pairing, and Gradle execution are never silently resolved.</li>
+  <li><strong>Managed <code>AGENTS.md</code>.</strong> <code>prootadb agent init</code> adds a removable PRootADB section while preserving every existing instruction.</li>
+</ul>
+
+<h2>CLI examples</h2>
+<div class="code-block">
+  <div class="code-head">
+    <span>Shell</span>
+    <button class="copy-btn" type="button" data-copy-target="#prootadb-cli" aria-label="Copy PRootADB commands">Copy</button>
+  </div>
+  <pre><code id="prootadb-cli">prootadb doctor --json
+prootadb devices --json
+prootadb pair 192.168.1.77:45307
+prootadb connect 192.168.1.77:45677
+prootadb inspect app.apk --json
+prootadb deploy --yes --json
+prootadb logs --package com.example.app --lines 300 --json
+prootadb agent init</code></pre>
+</div>
+
+<h2>Verification receipt — 2026-12-27</h2>
+<p>Cloned <code>Roman-AI-Labs/PRootADB</code> (<code>main</code>) and ran the standard-library test suite. On this Ubuntu desktop, 296 tests ran with 2 failures and 5 skips: both failures are host-environment assumptions — this machine has <code>/usr/bin/adb</code> and <code>/usr/lib/android-sdk</code> installed, so tests that expect “no adb on PATH” and “invalid explicit SDK root” still discover the system copies. Re-running in an isolated mount namespace with those two host paths masked gives <strong>Ran 296 tests — OK (skipped=5)</strong>: <strong>291 passed, 5 skipped</strong>, where the skips are the opt-in real-device tests.</p>
+<p>The upstream README reports real-device verification on a Samsung SM-S901W (Galaxy S22), Android 16 (SDK 36), inside Termux → Ubuntu 24.04 PRoot: official pairing, connect, install/launch/stop/restart/uninstall, info, packages, inspect, logs (including <code>--follow</code>), disconnect/reconnect, and deploy pipeline (with a harness Gradle wrapper). GitHub Actions CI passes for Python 3.10–3.13.</p>
+
+<h2>Limits (from the upstream honest report)</h2>
+<ul>
+  <li>A real full Gradle distribution / Android Gradle Plugin build was not verified offline; <code>deploy</code> orchestration was verified with a harness <code>gradlew</code>.</li>
+  <li>mDNS discovery and automatic port-change recovery are covered by mocked tests only — the Termux adb build lacks mDNS support.</li>
+  <li>Multiple physical devices at once, USB transport on a real device, and desktop Linux with a real device were not exercised (wireless, single device only).</li>
+  <li>Windows and macOS are unsupported. Release-variant signing was not produced. <code>pip install .</code> was not verified in Termux (no pip); use <code>scripts/install.sh</code> or <code>python3 -m prootadb</code>.</li>
+  <li>Test isolation: two unit tests assume a host without system <code>adb</code>/Android SDK. Run in a clean container or namespace for a fully green suite.</li>
+</ul>
+<div class="callout">
+  <p><strong>Honest status</strong>PRootADB is verified: 291 of 296 tests pass in a clean environment with 5 opt-in hardware tests skipped, and the upstream README records real-device passes on Android 16. The Gradle build path and multi-device flows remain the least-exercised surfaces.</p>
+</div>
+
+          <nav class="doc-pager" aria-label="Pagination">
+            <a href="tetra.html">← Previous: Tetra</a>
+            <a href="linumac.html">Next: Linumac →</a>
+          </nav>
+        </article>
+
+        <aside class="doc-aside" aria-label="At a glance">
+          <div class="aside-card">
+            <h2>At a glance</h2>
+            <ul>
+              <li><span>Status</span>live (clean environment)</li>
+              <li><span>Repo</span><a href="https://github.com/Roman-AI-Labs/PRootADB" rel="noopener">Roman-AI-Labs/PRootADB</a> · v1.0.0 · MIT</li>
+              <li><span>Interface</span>CLI + stable --json + managed AGENTS.md</li>
+              <li><span>Last check</span>296 tests · 291 passed · 5 real-device skipped</li>
+              <li><span>Upstream hardware</span>Samsung SM-S901W, Android 16, Termux PRoot (per README)</li>
+            </ul>
+          </div>
+          <div class="aside-card">
+            <h2>Quick command</h2>
+            <div class="code-block">
+              <div class="code-head">
+                <span>Shell</span>
+                <button class="copy-btn" type="button" data-copy-target="#quick-cmd" aria-label="Copy quick command">Copy</button>
+              </div>
+              <pre><code id="quick-cmd">python3 -m unittest discover -s tests   # in PRootADB/</code></pre>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="colophon">
+    <div class="shell footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+              <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+              <path d="M12 12.4 18.4 20"/>
+              <path d="M16.5 6.5 19.5 3.5"/>
+            </svg>
+          </span>
+          <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+        </a>
+        <p>API-first tooling, built as static HTML, CSS, and ES modules — hosted inference through DeepInfra and compatible APIs, no bundler, no analytics, no cookies.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <h2>Index</h2>
+          <ul>
+            <li><a href="../index.html#thesis">Architecture thesis</a></li>
+            <li><a href="../index.html#projects">Project matrix</a></li>
+            <li><a href="../index.html#benchmarks">Benchmarks &amp; receipts</a></li>
+            <li><a href="../index.html#notes">Field notes</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Dossiers</h2>
+          <ul>
+            <li><a href="../projects/sshmesh.html">sshmesh</a></li>
+            <li><a href="../projects/cpu-plus-plus.html">CPU++</a></li>
+            <li><a href="../projects/romanchat.html">RomanChat</a></li>
+            <li><a href="../projects/meshledger.html">MeshLedger</a></li>
+            <li><a href="../projects/meshhook.html">MeshHook</a></li>
+            <li><a href="../projects/tetramesh.html">TetraMesh</a></li>
+            <li><a href="../projects/tetra.html">Tetra</a></li>
+            <li><a href="../projects/prootadb.html">PRootADB</a></li>
+            <li><a href="../projects/linumac.html">Linumac</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Field notes</h2>
+          <ul>
+            <li><a href="../notes/tunnel-flaps.html">Tunnel flaps</a></li>
+            <li><a href="../notes/sqlite-wal-contention.html">WAL contention</a></li>
+            <li><a href="../notes/cors-is-not-a-boundary.html">CORS boundaries</a></li>
+            <li><a href="../notes/model-routing.html">Model routing</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="shell footer-base">
+      <p>© <span data-year>2026</span> RomanAILabs. Benchmarks are receipts, not warranties.</p>
+      <p class="footer-disclosure">Static site on GitHub Pages · <span>roman atlas · dec 2026</span> · Source on <a href="https://github.com/Roman-AI-Labs" rel="noopener">GitHub</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

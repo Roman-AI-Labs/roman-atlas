@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0b0d">
+  <meta name="description" content="Linumac dossier: portable iOS development workbench for Linux and Termux/proot — stdlib-only Python CLI and loopback daemon, mobile-first PWA, and pluggable SSH Mac, GitHub Actions, and local-cross build backends.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+  <link rel="canonical" href="https://romanailabs.com/projects/linumac.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RomanAILabs">
+  <meta property="og:title" content="Linumac — RomanAILabs dossier">
+  <meta property="og:description" content="Linumac dossier: portable iOS development workbench for Linux and Termux/proot — stdlib-only Python CLI and loopback daemon, mobile-first PWA, and pluggable SSH Mac, GitHub Actions, and local-cross build backends.">
+  <meta property="og:url" content="https://romanailabs.com/projects/linumac.html">
+  <meta name="twitter:card" content="summary">
+  <title>Linumac — RomanAILabs dossier</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <script src="../theme-init.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <script type="module" src="../app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-menu-open="false">
+    <div class="shell header-inner">
+      <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+            <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+            <path d="M12 12.4 18.4 20"/>
+            <path d="M16.5 6.5 19.5 3.5"/>
+          </svg>
+        </span>
+        <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+      </a>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="../index.html#thesis">Thesis</a>
+        <a href="../index.html#projects">Projects</a>
+        <a href="../index.html#benchmarks">Benchmarks</a>
+        <a href="../index.html#notes">Field Notes</a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+          </svg>
+          <span class="theme-toggle-label" id="theme-toggle-label">LIGHT</span>
+        </button>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="doc-hero">
+      <div class="shell">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../index.html">RomanAILabs</a><span aria-hidden="true">/</span>
+          <a href="../index.html#projects">Projects</a><span aria-hidden="true">/</span>
+          <span aria-current="page">Linumac</span>
+        </nav>
+        <p class="kicker"><span class="kicker-index">P-09</span> Languages &amp; tools dossier / <span class="badge badge-live">live</span></p>
+        <h1>Linumac</h1>
+        <p class="doc-lede">Build, sign, and ship iPhone apps from Linux or Termux/proot — a standard-library Python CLI and loopback daemon paired with a mobile-first web IDE/PWA and pluggable compile backends.</p>
+        <dl class="doc-meta">
+          <div><dt>Runtime</dt><dd>Python 3.10+ · standard library only · vanilla PWA</dd></div>
+          <div><dt>Install</dt><dd><code>./scripts/install.sh</code> or <code>PYTHONPATH=src python3 -m linumac</code></dd></div>
+          <div><dt>Targets</dt><dd>Linux · Termux/proot · SSH Mac / GitHub Actions</dd></div>
+          <div><dt>Status</dt><dd>live · 50 tests (49 passed, 1 skipped), 2026-12-28</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="doc-body">
+      <div class="shell doc-grid">
+        <article class="prose">
+
+<h2>What it does</h2>
+<p>Linumac (<em>Linux + Mac</em>) lets you author, build, install, and inspect real Xcode-compatible iOS apps without running Xcode locally. It splits the work into two planes:</p>
+<ul>
+  <li><strong>Authoring plane — local.</strong> Editing, project scaffolding, search, git, terminal, syntax highlighting, build orchestration, and the web IDE/PWA run entirely inside a normal Linux userland or a Termux/proot rootfs on Android.</li>
+  <li><strong>Compile/sign plane — delegated.</strong> Build and signing run on an SSH Mac (<code>rsync</code>/tar → XcodeGen → <code>xcodebuild</code>), in GitHub Actions via <code>workflow_dispatch</code>, or through an experimental local cross-compile backend that uses a user-supplied iOS SDK and <code>zsign</code>/<code>ldid</code>.</li>
+</ul>
+<p>No Apple SDK bits are bundled or downloaded. Projects use standard Xcode layouts with XcodeGen <code>project.yml</code> as the source of truth, so the same repository builds unchanged on a Mac, in CI, or through Linumac. Every backend and device provider reports its real capabilities in <code>linumac doctor</code> and in the UI.</p>
+
+<h2>Architecture at a glance</h2>
+<div class="table-scroll" role="region" aria-label="Linumac components" tabindex="0">
+  <table class="data-table">
+    <thead><tr><th scope="col">Component</th><th scope="col">Role</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>linumac</code> CLI</th><td><code>init</code>, <code>import</code>, <code>serve</code>, <code>doctor</code>, <code>backend add|list|test|remove</code>, <code>build</code>, <code>run</code>, <code>devices</code>, <code>logs</code>, <code>export-ipa</code>, <code>proot init</code>, and <code>lsp</code>.</td></tr>
+      <tr><th scope="row"><code>linumacd</code></th><td>Loopback REST + WebSocket daemon on <code>127.0.0.1:4310</code>: file API, build queue, streamed logs, diagnostics, artifact history, LSP broker, PTY terminal, git endpoints, and device manager.</td></tr>
+      <tr><th scope="row"><code>web/</code></th><td>Static, dependency-free PWA served by the daemon: Files, Editor, Build, Devices, Terminal, Git, Settings, mobile bottom navigation, service-worker app shell, and offline editing.</td></tr>
+      <tr><th scope="row">Build backends</th><td><code>ssh-mac</code> (Xcode on a Mac, LSP proxy, simulator screenshots, <code>devicectl</code>), <code>github-actions</code> (macOS runner), <code>local-cross</code> (experimental, user SDK/cert), and <code>mac-vm</code> (reserved plugin point).</td></tr>
+      <tr><th scope="row">Device providers</th><td><code>libimobiledevice</code> (USB on Linux), <code>remote-mac:&lt;id&gt;</code> (<code>xcrun devicectl</code> over SSH), <code>lan-sideload</code> (tokenized LAN <code>.ipa</code> download + QR), and experimental <code>pymobiledevice3</code>.</td></tr>
+      <tr><th scope="row">Language intelligence</th><td>Always-on syntax highlighting and a lightweight editor; local <code>sourcekit-lsp</code> for Swift packages; remote iOS LSP proxied over SSH to a Mac.</td></tr>
+      <tr><th scope="row">proot support</th><td>inotify with polling fallback, PTY with pipe fallback, wake-lock launcher, restart recovery, automatic PWA reconnection, and <code>scripts/proot-bootstrap.sh</code>.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Quick start</h2>
+<div class="code-block">
+  <div class="code-head">
+    <span>Shell</span>
+    <button class="copy-btn" type="button" data-copy-target="#linumac-quick" aria-label="Copy Linumac quick start commands">Copy</button>
+  </div>
+  <pre><code id="linumac-quick"># 1. Install a user-level launcher (no root needed)
+./scripts/install.sh
+export PATH="$HOME/.local/bin:$PATH"
+
+# 2. Scaffold an Xcode-compatible SwiftUI project
+linumac init ~/MyApp --template swiftui-app \
+  --name MyApp --bundle-id com.example.myapp --team-id ABCDE12345
+
+# 3. Configure a build backend (SSH Mac shown; github-actions also supported)
+linumac -C ~/MyApp backend add mac --type ssh-mac \
+  --host mac.local --user builder \
+  --identity ~/.ssh/linumac_ed25519 \
+  --remote-dir ~/linumac/MyApp --team-id ABCDE12345
+
+# 4. Check what is available, then start the daemon + web IDE
+linumac -C ~/MyApp doctor
+linumac -C ~/MyApp serve --port 4310
+
+# 5. Build, inspect devices, install/launch, or export for sideloading
+linumac -C ~/MyApp build
+linumac -C ~/MyApp devices
+linumac -C ~/MyApp export-ipa &lt;build-id&gt;</code></pre>
+</div>
+<p><code>serve</code> prints a tokenized <code>http://127.0.0.1:4310/?token=…</code> URL and a QR code. On the same device, <code>localhost</code> is a secure context, so the PWA can be installed to the home screen and keep editing offline.</p>
+
+<h2>CLI reference</h2>
+<div class="table-scroll" role="region" aria-label="Linumac CLI commands" tabindex="0">
+  <table class="data-table">
+    <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>linumac init &lt;dir&gt; --template &lt;t&gt;</code></th><td>Scaffold <code>swiftui-app</code>, <code>uikit-app</code>, <code>swift-package</code>, or <code>empty</code>.</td></tr>
+      <tr><th scope="row"><code>linumac import &lt;dir&gt;</code></th><td>Add a minimal <code>Linumac.toml</code> to an existing <code>.xcodeproj</code>, <code>project.yml</code>, or <code>Package.swift</code> project.</td></tr>
+      <tr><th scope="row"><code>linumac serve [--port 4310] [--host 127.0.0.1]</code></th><td>Start <code>linumacd</code>; print the tokenized IDE URL and QR code.</td></tr>
+      <tr><th scope="row"><code>linumac doctor [--json] [--no-probe]</code></th><td>Report OS/proot/Termux, tools, resources, backends, and device providers.</td></tr>
+      <tr><th scope="row"><code>linumac backend add|list|test|remove</code></th><td>Manage backend definitions in <code>Linumac.toml</code>.</td></tr>
+      <tr><th scope="row"><code>linumac build [--backend ID]</code></th><td>Build via a running daemon or locally; stream logs and store the artifact.</td></tr>
+      <tr><th scope="row"><code>linumac run [--device UDID]</code></th><td>Build, install, and launch on a device.</td></tr>
+      <tr><th scope="row"><code>linumac devices [--json]</code> · <code>logs</code></th><td>List connected devices and provider capabilities; stream device syslog.</td></tr>
+      <tr><th scope="row"><code>linumac export-ipa &lt;build-id|file.ipa&gt;</code></th><td>Print a LAN download URL + QR using the daemon or a temporary server.</td></tr>
+      <tr><th scope="row"><code>linumac proot init</code> · <code>lsp</code></th><td>Print or run Termux/proot bootstrap steps; run a stdio LSP session for external editors.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Security snapshot</h2>
+<ul>
+  <li><strong>Loopback by default.</strong> The daemon binds <code>127.0.0.1:4310</code>; LAN exposure requires explicit <code>--host</code> and warns when TLS is not configured.</li>
+  <li><strong>Token + cookie bootstrap.</strong> Each run gets a 256-bit token; the session cookie contains an HMAC-derived value, not the raw token, and is <code>HttpOnly</code> with <code>SameSite=Strict</code>. All API calls require the bearer token or cookie, with Origin checks on browser requests.</li>
+  <li><strong>Path jail.</strong> The file API rejects traversal and symlink escapes; subprocesses use argv lists (no local <code>shell=True</code>); SSH uses <code>BatchMode=yes</code> and strict host keys.</li>
+  <li><strong>Secrets and logs.</strong> Secrets are referenced by path or environment; logs redact common token/password/key patterns; export links use per-artifact derived tokens. No telemetry.</li>
+</ul>
+
+<h2>Verification receipt — 2026-12-28</h2>
+<p>Cloned <code>Roman-AI-Labs/Linumac</code> (<code>main</code>, commit <code>60c974d</code>, v0.1.0, MIT) and ran the standard-library suite on Linux/aarch64 inside Termux → Ubuntu 24.04 PRoot with Python 3.12.3:</p>
+<div class="code-block">
+  <div class="code-head">
+    <span>Shell</span>
+    <button class="copy-btn" type="button" data-copy-target="#linumac-test" aria-label="Copy Linumac test command">Copy</button>
+  </div>
+  <pre><code id="linumac-test">PYTHONPATH=src:. python3 -m unittest discover -s tests -v
+# Ran 50 tests in 14.0s — OK (skipped=1)</code></pre>
+</div>
+<p>The single skip is the optional OpenCV QR decode check (<code>opencv not installed</code>). <code>python3 -m linumac --help</code> and <code>doctor --json --no-probe</code> also ran: doctor correctly detected Termux/proot and reported the missing Mac, device, and cross-compile tools instead of assuming them. The suite uses only the standard library plus fake backends and devices, covering config precedence, scaffolding, path jail, file watching (poll/inotify), artifact storage and pruning, QR generation, diagnostics parsing, REST auth/API, WebSocket build/terminal/device streams, end-to-end flows, restart recovery, git endpoints, LSP framing/broker, proot detection, and CLI commands.</p>
+<div class="callout">
+  <p><strong>Honest limits</strong>No real Mac, GitHub Actions run, or physical iPhone was exercised in this pass — backend and device paths were tested against the repository's fake backends/devices. <code>local-cross</code> is experimental, requires a user-supplied SDK/certificate, and cannot compile asset catalogs or storyboards. <code>pymobiledevice3</code> support is experimental and version-dependent; a macOS VM backend is out of scope and reserved as a plugin point. The web editor uses a lightweight built-in highlighter and terminal renderer rather than vendored CodeMirror/xterm bundles, so the PWA stays fully offline with zero runtime dependencies.</p>
+</div>
+
+          <nav class="doc-pager" aria-label="Pagination">
+            <a href="prootadb.html">← Previous: PRootADB</a>
+            <a href="../index.html#projects">Back to project matrix →</a>
+          </nav>
+        </article>
+
+        <aside class="doc-aside" aria-label="At a glance">
+          <div class="aside-card">
+            <h2>At a glance</h2>
+            <ul>
+              <li><span>Status</span>live (stdlib unit suite)</li>
+              <li><span>Repo</span><a href="https://github.com/Roman-AI-Labs/Linumac" rel="noopener">Roman-AI-Labs/Linumac</a> · v0.1.0 · MIT</li>
+              <li><span>Interface</span>CLI + loopback daemon + PWA</li>
+              <li><span>Last check</span>50 tests · 49 passed · 1 skipped (opencv)</li>
+              <li><span>Upstream hardware</span>not exercised — fake backends/devices only</li>
+            </ul>
+          </div>
+          <div class="aside-card">
+            <h2>Quick command</h2>
+            <div class="code-block">
+              <div class="code-head">
+                <span>Shell</span>
+                <button class="copy-btn" type="button" data-copy-target="#quick-cmd" aria-label="Copy quick command">Copy</button>
+              </div>
+              <pre><code id="quick-cmd">PYTHONPATH=src:. python3 -m unittest discover -s tests   # in Linumac/</code></pre>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="colophon">
+    <div class="shell footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+              <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+              <path d="M12 12.4 18.4 20"/>
+              <path d="M16.5 6.5 19.5 3.5"/>
+            </svg>
+          </span>
+          <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+        </a>
+        <p>API-first tooling, built as static HTML, CSS, and ES modules — hosted inference through DeepInfra and compatible APIs, no bundler, no analytics, no cookies.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <h2>Index</h2>
+          <ul>
+            <li><a href="../index.html#thesis">Architecture thesis</a></li>
+            <li><a href="../index.html#projects">Project matrix</a></li>
+            <li><a href="../index.html#benchmarks">Benchmarks &amp; receipts</a></li>
+            <li><a href="../index.html#notes">Field notes</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Dossiers</h2>
+          <ul>
+            <li><a href="../projects/sshmesh.html">sshmesh</a></li>
+            <li><a href="../projects/cpu-plus-plus.html">CPU++</a></li>
+            <li><a href="../projects/romanchat.html">RomanChat</a></li>
+            <li><a href="../projects/meshledger.html">MeshLedger</a></li>
+            <li><a href="../projects/meshhook.html">MeshHook</a></li>
+            <li><a href="../projects/tetramesh.html">TetraMesh</a></li>
+            <li><a href="../projects/tetra.html">Tetra</a></li>
+            <li><a href="../projects/prootadb.html">PRootADB</a></li>
+            <li><a href="../projects/linumac.html">Linumac</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Field notes</h2>
+          <ul>
+            <li><a href="../notes/tunnel-flaps.html">Tunnel flaps</a></li>
+            <li><a href="../notes/sqlite-wal-contention.html">WAL contention</a></li>
+            <li><a href="../notes/cors-is-not-a-boundary.html">CORS boundaries</a></li>
+            <li><a href="../notes/model-routing.html">Model routing</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="shell footer-base">
+      <p>© <span data-year>2026</span> RomanAILabs. Benchmarks are receipts, not warranties.</p>
+      <p class="footer-disclosure">Static site on GitHub Pages · <span>roman atlas · dec 2026</span> · Source on <a href="https://github.com/Roman-AI-Labs" rel="noopener">GitHub</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

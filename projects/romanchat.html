@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0b0d">
+  <meta name="description" content="RomanChat dossier: zero-build browser chat client for hosted APIs and OpenAI-compatible endpoints, with optional Ollama support and IndexedDB storage.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+  <link rel="canonical" href="https://romanailabs.com/projects/romanchat.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RomanAILabs">
+  <meta property="og:title" content="RomanChat — RomanAILabs dossier">
+  <meta property="og:description" content="RomanChat dossier: zero-build browser chat client for hosted APIs and OpenAI-compatible endpoints, with optional Ollama support and IndexedDB storage.">
+  <meta property="og:url" content="https://romanailabs.com/projects/romanchat.html">
+  <meta name="twitter:card" content="summary">
+  <title>RomanChat — RomanAILabs dossier</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <script src="../theme-init.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <script type="module" src="../app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-menu-open="false">
+    <div class="shell header-inner">
+      <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+            <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+            <path d="M12 12.4 18.4 20"/>
+            <path d="M16.5 6.5 19.5 3.5"/>
+          </svg>
+        </span>
+        <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+      </a>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="../index.html#thesis">Thesis</a>
+        <a href="../index.html#projects">Projects</a>
+        <a href="../index.html#benchmarks">Benchmarks</a>
+        <a href="../index.html#notes">Field Notes</a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+          </svg>
+          <span class="theme-toggle-label" id="theme-toggle-label">LIGHT</span>
+        </button>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="doc-hero">
+      <div class="shell">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../index.html">RomanAILabs</a><span aria-hidden="true">/</span>
+          <a href="../index.html#projects">Projects</a><span aria-hidden="true">/</span>
+          <span aria-current="page">RomanChat</span>
+        </nav>
+        <p class="kicker"><span class="kicker-index">P-03</span> Web dossier / <span class="badge badge-live">live</span></p>
+        <h1>RomanChat</h1>
+        <p class="doc-lede">A zero-build browser chat workspace for hosted APIs and OpenAI-compatible endpoints, with optional Ollama support if you have a local server. The app is static; inference is rented.</p>
+        <dl class="doc-meta">
+          <div><dt>Runtime</dt><dd>Browser · ES modules · zero build</dd></div>
+          <div><dt>Serve</dt><dd><code>python3 -m http.server 8000</code></dd></div>
+          <div><dt>Storage</dt><dd>IndexedDB → localStorage → memory</dd></div>
+          <div><dt>Status</dt><dd>live · 54/54 smoke tests passed, 2026-12-28</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="doc-body">
+      <div class="shell doc-grid">
+        <article class="prose">
+
+<h2>Where it runs</h2>
+<p>RomanChat is a static site. There is no backend, no bundler, and no <code>npm install</code>: serve the folder with any HTTP server and open it. All inference requests go directly from your browser to the endpoints saved in the workspace — hosted APIs such as DeepInfra, OpenRouter, OpenAI, or custom gateways, plus Ollama if a local server exists. Those endpoints must allow browser CORS requests; for non-local origins, start Ollama with an appropriate <code>OLLAMA_ORIGINS</code> value.</p>
+
+<h2>Endpoints and streaming</h2>
+<div class="table-scroll" role="region" aria-label="RomanChat endpoint kinds" tabindex="0">
+  <table class="data-table">
+    <thead><tr><th scope="col">Endpoint kind</th><th scope="col">Routes used</th><th scope="col">Notes</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Ollama</th><td><code>GET {base}/api/tags</code><br><code>POST {base}/api/chat</code></td><td>Optional local/LAN server when hardware allows; not the default path.</td></tr>
+      <tr><th scope="row">OpenAI-compatible</th><td><code>GET {base}/models</code><br><code>POST {base}/chat/completions</code></td><td>Default path: hosted gateways (DeepInfra, OpenRouter, OpenAI, custom) and local servers exposing the OpenAI API shape.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>Replies stream incrementally with stop and regenerate controls. Each reply records the endpoint and model that produced it. A unified model picker searches across enabled endpoints and accepts a manually entered model ID.</p>
+
+<h2>Storage model</h2>
+<ul>
+  <li>IndexedDB is the primary store. If unavailable, RomanChat falls back to <code>localStorage</code>, then to in-memory state for the current session; the sidebar reports which backend is active.</li>
+  <li>Chats, folders, pins, archives, endpoints, and settings live in browser storage under a namespaced prefix.</li>
+  <li>Workspace export writes JSON with API keys excluded. Individual chats export as Markdown or JSON; workspace JSON and chat Markdown can be imported.</li>
+</ul>
+
+<h2>Features</h2>
+<ul>
+  <li>Conversation library with folders, full-text search, pins, and archives.</li>
+  <li>Streaming replies with stop and regenerate, plus per-message copy.</li>
+  <li>Endpoint drawer with enable/disable toggles and a unified model picker; manual model IDs supported.</li>
+  <li>Workspace import/export (keys excluded) and per-chat Markdown/JSON export.</li>
+</ul>
+
+<h2>Run</h2>
+<div class="code-block">
+  <div class="code-head">
+    <span>Shell</span>
+    <button class="copy-btn" type="button" data-copy-target="#romanchat-run" aria-label="Copy RomanChat run commands">Copy</button>
+  </div>
+  <pre><code id="romanchat-run">cd RomanChat
+python3 -m http.server 8000
+# open http://localhost:8000</code></pre>
+</div>
+
+<h2>Verification and limits</h2>
+<p>The ES modules pass <code>node --check</code> under Node 18.19.1, and <code>node --test smoke-test.mjs</code> passes <strong>54/54 tests</strong> (2026-12-28, linux/amd64, Node 18.19.1). The public repository is at HEAD <code>64a0257</code>.</p>
+<p><strong>Limit:</strong> the tests cover parsing, streaming, storage, tools, and demo behaviour; they do not benchmark hosted API latency or cost. Hosted API keys live in the browser, so the browser is the trust boundary.</p>
+<div class="callout">
+  <p><strong>Secrets in the browser</strong>API keys for hosted endpoints are stored in your browser profile and sent directly to those providers. Use scoped keys, avoid shared machines, and remember that workspace export excludes keys by design — but browser storage itself is not a vault.</p>
+</div>
+
+          <nav class="doc-pager" aria-label="Pagination">
+            <a href="cpu-plus-plus.html">← Previous: CPU++</a>
+            <a href="meshledger.html">Next: MeshLedger →</a>
+          </nav>
+        </article>
+
+        <aside class="doc-aside" aria-label="At a glance">
+          <div class="aside-card">
+            <h2>At a glance</h2>
+            <ul>
+              <li><span>Status</span>live</li>
+              <li><span>Repo</span><a href="https://github.com/Roman-AI-Labs/RomanChat" rel="noopener">Roman-AI-Labs/RomanChat</a> · HEAD <code>64a0257</code></li>
+              <li><span>Interface</span>Static web app + HTTP APIs</li>
+              <li><span>Source</span>5 ES modules, ~8k lines (local snapshot)</li>
+              <li><span>Last check</span>54/54 smoke tests passed, 2026-12-28</li>
+            </ul>
+          </div>
+          <div class="aside-card">
+            <h2>Quick command</h2>
+            <div class="code-block">
+              <div class="code-head">
+                <span>Shell</span>
+                <button class="copy-btn" type="button" data-copy-target="#quick-cmd" aria-label="Copy quick command">Copy</button>
+              </div>
+              <pre><code id="quick-cmd">cd RomanChat &amp;&amp; python3 -m http.server 8000</code></pre>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="colophon">
+    <div class="shell footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+              <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+              <path d="M12 12.4 18.4 20"/>
+              <path d="M16.5 6.5 19.5 3.5"/>
+            </svg>
+          </span>
+          <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+        </a>
+        <p>API-first tooling, built as static HTML, CSS, and ES modules — hosted inference through DeepInfra and compatible APIs, no bundler, no analytics, no cookies.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <h2>Index</h2>
+          <ul>
+            <li><a href="../index.html#thesis">Architecture thesis</a></li>
+            <li><a href="../index.html#projects">Project matrix</a></li>
+            <li><a href="../index.html#benchmarks">Benchmarks &amp; receipts</a></li>
+            <li><a href="../index.html#notes">Field notes</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Dossiers</h2>
+          <ul>
+            <li><a href="../projects/sshmesh.html">sshmesh</a></li>
+            <li><a href="../projects/cpu-plus-plus.html">CPU++</a></li>
+            <li><a href="../projects/romanchat.html">RomanChat</a></li>
+            <li><a href="../projects/meshledger.html">MeshLedger</a></li>
+            <li><a href="../projects/meshhook.html">MeshHook</a></li>
+            <li><a href="../projects/tetramesh.html">TetraMesh</a></li>
+            <li><a href="../projects/tetra.html">Tetra</a></li>
+            <li><a href="../projects/prootadb.html">PRootADB</a></li>
+            <li><a href="../projects/linumac.html">Linumac</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Field notes</h2>
+          <ul>
+            <li><a href="../notes/tunnel-flaps.html">Tunnel flaps</a></li>
+            <li><a href="../notes/sqlite-wal-contention.html">WAL contention</a></li>
+            <li><a href="../notes/cors-is-not-a-boundary.html">CORS boundaries</a></li>
+            <li><a href="../notes/model-routing.html">Model routing</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="shell footer-base">
+      <p>© <span data-year>2026</span> RomanAILabs. Benchmarks are receipts, not warranties.</p>
+      <p class="footer-disclosure">Static site on GitHub Pages · <span>roman atlas · dec 2026</span> · Source on <a href="https://github.com/Roman-AI-Labs" rel="noopener">GitHub</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

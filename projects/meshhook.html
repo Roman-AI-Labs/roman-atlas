@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0b0d">
+  <meta name="description" content="MeshHook dossier: zero-dependency PHP 8.3+ webhook receiver with constant-time HMAC-SHA256 verification, deduplication, SQLite WAL audit storage, and allowlisted replay.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+  <link rel="canonical" href="https://romanailabs.com/projects/meshhook.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RomanAILabs">
+  <meta property="og:title" content="MeshHook — RomanAILabs dossier">
+  <meta property="og:description" content="MeshHook dossier: zero-dependency PHP 8.3+ webhook receiver with constant-time HMAC-SHA256 verification, deduplication, SQLite WAL audit storage, and allowlisted replay.">
+  <meta property="og:url" content="https://romanailabs.com/projects/meshhook.html">
+  <meta name="twitter:card" content="summary">
+  <title>MeshHook — RomanAILabs dossier</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <script src="../theme-init.js"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <script type="module" src="../app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-menu-open="false">
+    <div class="shell header-inner">
+      <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+            <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+            <path d="M12 12.4 18.4 20"/>
+            <path d="M16.5 6.5 19.5 3.5"/>
+          </svg>
+        </span>
+        <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+      </a>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="../index.html#thesis">Thesis</a>
+        <a href="../index.html#projects">Projects</a>
+        <a href="../index.html#benchmarks">Benchmarks</a>
+        <a href="../index.html#notes">Field Notes</a>
+      </nav>
+
+      <div class="header-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+          </svg>
+          <span class="theme-toggle-label" id="theme-toggle-label">LIGHT</span>
+        </button>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="doc-hero">
+      <div class="shell">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../index.html">RomanAILabs</a><span aria-hidden="true">/</span>
+          <a href="../index.html#projects">Projects</a><span aria-hidden="true">/</span>
+          <span aria-current="page">MeshHook</span>
+        </nav>
+        <p class="kicker"><span class="kicker-index">P-05</span> Data &amp; infra dossier / <span class="badge badge-prototype">prototype</span></p>
+        <h1>MeshHook</h1>
+        <p class="doc-lede">A zero-dependency PHP 8.3+ webhook receiver that verifies HMAC-SHA256, deduplicates deliveries, stores an audit trail in SQLite WAL, and replays allowlisted commands without a shell.</p>
+        <dl class="doc-meta">
+          <div><dt>Runtime</dt><dd>PHP 8.3+ · pdo_sqlite · json · hash</dd></div>
+          <div><dt>Routes</dt><dd><code>POST /webhook/{source}</code> · <code>GET /health</code></dd></div>
+          <div><dt>Deploy</dt><dd>Caddy or Nginx + PHP-FPM</dd></div>
+          <div><dt>Status</dt><dd>prototype · smoke test in tree, PHP absent in pass</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="doc-body">
+      <div class="shell doc-grid">
+        <article class="prose">
+
+<h2>Routes and status codes</h2>
+<div class="table-scroll" role="region" aria-label="MeshHook routes" tabindex="0">
+  <table class="data-table">
+    <thead><tr><th scope="col">Route</th><th scope="col">Method</th><th scope="col">Behavior</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>/health</code></th><td>GET only</td><td>200 with service, version, database, journal mode, and UTC time; 503 if the database is unavailable; 405 otherwise.</td></tr>
+      <tr><th scope="row"><code>/webhook/{source}</code></th><td>POST only</td><td>202 accepted, 200 duplicate, 400 bad input, 401 bad/missing signature or missing secret, 413 payload too large, 405 wrong method, 500 storage/config failure.</td></tr>
+      <tr><th scope="row">anything else</th><td>any</td><td>404 JSON.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>Every response is JSON with <code>Content-Type: application/json; charset=utf-8</code>, <code>Cache-Control: no-store</code>, and <code>X-Content-Type-Options: nosniff</code>. Source names are lowercased and must match <code>[A-Za-z0-9][A-Za-z0-9._-]{0,63}</code>.</p>
+
+<h2>Signature verification</h2>
+<ul>
+  <li>HMAC-SHA256 over the raw request body bytes using the per-source secret, compared with <code>hash_equals()</code>. Only SHA-256 is accepted; <code>sha1=...</code> and malformed values are rejected.</li>
+  <li>Header order: <code>X-MeshHook-Signature</code> (<code>sha256=&lt;hex&gt;</code> or bare 64-char hex), <code>X-MeshHook-Signature-256</code>, <code>X-Hub-Signature-256</code> (GitHub-compatible).</li>
+  <li>Two active secrets per source support rotation: current and previous (<code>MESHHOOK_SECRET_&lt;SOURCE&gt;_PREVIOUS</code>).</li>
+  <li>Fail closed: a missing or empty secret never authenticates a request.</li>
+  <li>Delivery ID comes from <code>X-MeshHook-Delivery</code>, <code>X-GitHub-Delivery</code>, or <code>X-Delivery-Id</code>, falling back to <code>auto-&lt;sha256(source + NUL + body)&gt;</code>. Event name comes from <code>X-MeshHook-Event</code>, <code>X-GitHub-Event</code>, <code>X-Event-Type</code>, or JSON <code>event</code>/<code>type</code>.</li>
+</ul>
+
+<h2>Storage, dedupe, and audit</h2>
+<p>SQLite in WAL mode with <code>busy_timeout=5000</code>, <code>synchronous=NORMAL</code>, and <code>foreign_keys=ON</code>. Deduplication, schema setup, replay updates, and pruning run inside <code>BEGIN IMMEDIATE</code> transactions with prepared statements. Duplicate delivery IDs are recorded in the audit trail and never overwrite the stored event. Raw authorization/signature headers and secrets are never written to logs, audit details, or the database.</p>
+
+<h2>Replay safety</h2>
+<ul>
+  <li>Allowlisted commands are matched by source and event, executed directly without a shell, time-limited (SIGTERM, then SIGKILL after a grace period), and output-capped at 64 KiB per stream.</li>
+  <li>The stored payload is passed on stdin. Replay records <code>replay_requested</code> plus <code>replay_succeeded</code>/<code>replay_failed</code> audit entries and updates attempts and status.</li>
+  <li>If no allowlisted command matches, replay records a <code>replayed</code> audit entry and re-emits the stored payload — useful as a local re-emit tool.</li>
+</ul>
+
+<h2>CLI and environment</h2>
+<div class="code-block">
+  <div class="code-head">
+    <span>Shell</span>
+    <button class="copy-btn" type="button" data-copy-target="#meshhook-cli" aria-label="Copy MeshHook CLI commands">Copy</button>
+  </div>
+  <pre><code id="meshhook-cli">php bin/meshhook init-db [--db=PATH] [--json]
+php bin/meshhook list [--db=PATH] [--limit=N] [--status=queued|processed|failed] [--audit] [--json]
+php bin/meshhook replay &lt;delivery-id|row-id&gt; [--db=PATH] [--command=NAME] [--json]
+php bin/meshhook prune [--db=PATH] [--older-than=DAYS] [--dry-run]</code></pre>
+</div>
+<p>Environment: <code>MESHHOOK_SECRET_&lt;SOURCE&gt;</code> (plus <code>_PREVIOUS</code>), <code>MESHHOOK_DB_PATH</code>, <code>MESHHOOK_CONFIG</code>, and <code>MESHHOOK_MAX_BODY_BYTES</code> (default 1 MiB, capped at 64 MiB). Runtime needs PHP 8.3+ with <code>pdo_sqlite</code>, <code>json</code>, and <code>hash</code>; <code>proc_open</code> is only needed for CLI replay with commands.</p>
+
+<h2>Verification and limits</h2>
+<p><code>tests/SmokeTest.php</code> is a plain PHP assertion script (no PHPUnit, no Composer). It covers HMAC verification (valid, tampered, wrong secret, missing/empty secret, unsupported algorithm, rotation), signature header precedence, dedupe and delivery-ID fallbacks, WAL and <code>busy_timeout</code> PRAGMAs, inserts and filters, replay status/attempt updates, and pruning with audit retention. PHP 8.3 was not available in the latest verification pass, so the smoke test was not executed here — the badge stays prototype until it is.</p>
+<div class="callout">
+  <p><strong>Before exposing to the internet</strong>Terminate TLS at the proxy, restrict source IPs where possible, rate-limit at the edge, keep the SQLite database and WAL sidecars on local disk, use checkpoint-aware backups, schedule <code>prune</code>, and keep signature headers out of proxy access logs.</p>
+</div>
+
+          <nav class="doc-pager" aria-label="Pagination">
+            <a href="meshledger.html">← Previous: MeshLedger</a>
+            <a href="tetramesh.html">Next: TetraMesh →</a>
+          </nav>
+        </article>
+
+        <aside class="doc-aside" aria-label="At a glance">
+          <div class="aside-card">
+            <h2>At a glance</h2>
+            <ul>
+              <li><span>Status</span>prototype</li>
+              <li><span>Repo</span><a href="https://github.com/Roman-AI-Labs/MeshHook" rel="noopener">Roman-AI-Labs/MeshHook</a> · HEAD <code>c2bdb75</code></li>
+              <li><span>Interface</span>HTTP JSON + PHP CLI</li>
+              <li><span>Source tests</span>tests/SmokeTest.php</li>
+              <li><span>Last check</span>source inspection; PHP unavailable, 2026-12-27</li>
+            </ul>
+          </div>
+          <div class="aside-card">
+            <h2>Quick command</h2>
+            <div class="code-block">
+              <div class="code-head">
+                <span>Shell</span>
+                <button class="copy-btn" type="button" data-copy-target="#quick-cmd" aria-label="Copy quick command">Copy</button>
+              </div>
+              <pre><code id="quick-cmd">php tests/SmokeTest.php</code></pre>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="colophon">
+    <div class="shell footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../index.html" aria-label="RomanAILabs home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+              <path d="M6 20V4h6a4.2 4.2 0 0 1 0 8.4H6"/>
+              <path d="M12 12.4 18.4 20"/>
+              <path d="M16.5 6.5 19.5 3.5"/>
+            </svg>
+          </span>
+          <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
+        </a>
+        <p>API-first tooling, built as static HTML, CSS, and ES modules — hosted inference through DeepInfra and compatible APIs, no bundler, no analytics, no cookies.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <h2>Index</h2>
+          <ul>
+            <li><a href="../index.html#thesis">Architecture thesis</a></li>
+            <li><a href="../index.html#projects">Project matrix</a></li>
+            <li><a href="../index.html#benchmarks">Benchmarks &amp; receipts</a></li>
+            <li><a href="../index.html#notes">Field notes</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Dossiers</h2>
+          <ul>
+            <li><a href="../projects/sshmesh.html">sshmesh</a></li>
+            <li><a href="../projects/cpu-plus-plus.html">CPU++</a></li>
+            <li><a href="../projects/romanchat.html">RomanChat</a></li>
+            <li><a href="../projects/meshledger.html">MeshLedger</a></li>
+            <li><a href="../projects/meshhook.html">MeshHook</a></li>
+            <li><a href="../projects/tetramesh.html">TetraMesh</a></li>
+            <li><a href="../projects/tetra.html">Tetra</a></li>
+            <li><a href="../projects/prootadb.html">PRootADB</a></li>
+            <li><a href="../projects/linumac.html">Linumac</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Field notes</h2>
+          <ul>
+            <li><a href="../notes/tunnel-flaps.html">Tunnel flaps</a></li>
+            <li><a href="../notes/sqlite-wal-contention.html">WAL contention</a></li>
+            <li><a href="../notes/cors-is-not-a-boundary.html">CORS boundaries</a></li>
+            <li><a href="../notes/model-routing.html">Model routing</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="shell footer-base">
+      <p>© <span data-year>2026</span> RomanAILabs. Benchmarks are receipts, not warranties.</p>
+      <p class="footer-disclosure">Static site on GitHub Pages · <span>roman atlas · dec 2026</span> · Source on <a href="https://github.com/Roman-AI-Labs" rel="noopener">GitHub</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>
