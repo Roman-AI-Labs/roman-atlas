@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#0a0b0d">
-  <meta name="description" content="Field note: pinning the DeepInfra help model server-side, clamping max_tokens, reserving tokens before streaming, and why the cheapest non-reasoning model is the default.">
+  <meta name="description" content="Field note: pinning the model server-side, clamping max_tokens, reserving tokens before streaming, and why a small non-reasoning model is the default for a public help widget.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
   <link rel="canonical" href="https://romanailabs.com/notes/model-routing.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="RomanAILabs">
   <meta property="og:title" content="Default cheap, escalate deliberately — RomanAILabs field note">
-  <meta property="og:description" content="Field note: pinning the DeepInfra help model server-side, clamping max_tokens, reserving tokens before streaming, and why the cheapest non-reasoning model is the default.">
+  <meta property="og:description" content="Field note: pinning the model server-side, clamping max_tokens, reserving tokens before streaming, and why a small non-reasoning model is the default for a public help widget.">
   <meta property="og:url" content="https://romanailabs.com/notes/model-routing.html">
   <meta name="twitter:card" content="summary">
   <title>Default cheap, escalate deliberately — RomanAILabs field note</title>
@@ -77,7 +77,7 @@
         <p class="doc-lede">A public chat widget is a wallet with a text box. Pin the model server-side, cap every axis, and reserve tokens before the first byte streams.</p>
         <dl class="doc-meta">
           <div><dt>Scope</dt><dd>Help relay</dd></div>
-          <div><dt>Evidence</dt><dd>Catalog snapshot 2026-12-27 · config defaults · tests</dd></div>
+          <div><dt>Evidence</dt><dd>Config defaults · relay tests · mock-upstream measurement</dd></div>
           <div><dt>Rule</dt><dd>Server pins, client asks</dd></div>
           <div><dt>Read</dt><dd>4 min</dd></div>
         </dl>
@@ -91,23 +91,23 @@
 <h2>Symptom (prevented)</h2>
 <p>The classic failure modes are predictable: the browser sends a model name and <code>max_tokens</code>, a curious user asks for 8,000 tokens on the most expensive catalog model, a loop retries on 429, and the first invoice is the monitoring system.</p>
 
-<h2>Catalog check first</h2>
-<p>Model IDs drift and example names in posts are often wrong. Before wiring the default, the model constant was checked against <code>https://api.deepinfra.com/v1/openai/models</code> on 2026-12-27. The cheapest chat model in the catalog was <code>meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo</code> at <strong>$0.02 input / $0.04 output per 1M tokens</strong> with a 131,072-token context. Note the catalog spelling includes the <code>Meta-</code> prefix; the shorter <code>meta-llama/Llama-3.1-8B-Instruct-Turbo</code> string from older examples is not the catalog ID. <code>deepseek-ai/DeepSeek-V4-Flash</code> was $0.09 / $0.18 with a 1M context and reasoning tags.</p>
+<h2>Endpoint and model are configuration</h2>
+<p>Model IDs differ across providers, and examples copied from blog posts are frequently wrong for the endpoint in front of you. The relay therefore treats the endpoint, model ID, and optional API key as environment configuration — <code>HELP_UPSTREAM_URL</code>, <code>HELP_MODEL</code>, and <code>HELP_API_KEY</code> — and names no vendor in code or on this site. Verify the exact model ID against your endpoint's own <code>/v1/models</code> listing before deploying; do not trust a hard-coded catalog name.</p>
 
 <h2>Routing policy</h2>
 <ul>
-  <li><strong>Default: Llama 3.1 8B Instruct Turbo.</strong> It is not a reasoning model, so the 400-token completion cap goes to visible answer text rather than hidden reasoning; first-token latency stays predictable and cost is the lowest in the catalog.</li>
-  <li><strong>Upgrade path:</strong> set <code>DEEPINFRA_HELP_MODEL=deepseek-ai/DeepSeek-V4-Flash</code> when answer quality matters more than cost. Nothing in the frontend changes; the health endpoint reports the pinned model.</li>
+  <li><strong>Default: a small non-reasoning chat model chosen via <code>HELP_MODEL</code>.</strong> A non-reasoning model spends the 400-token completion cap on visible answer text rather than hidden reasoning tokens, keeping first-token latency and cost predictable for short help answers.</li>
+  <li><strong>Upgrade path:</strong> point <code>HELP_MODEL</code> at a stronger model on your endpoint when answer quality matters more than cost. Nothing in the frontend changes; the health endpoint reports the pinned model.</li>
   <li><strong>Never let the client choose the model.</strong> The request schema rejects unknown fields, and the relay builds the upstream payload with its own model, system prompt, temperature 0.2, <code>max_tokens</code>, and <code>stream_options</code>.</li>
   <li><strong>No silent fallback</strong> to a more expensive model on error. Upstream 429/5xx errors map to 502/503 JSON; retrying is the caller's decision and stays inside the same rate limits.</li>
 </ul>
 
 <h2>Token and wallet math</h2>
 <p>Each accepted request reserves <code>estimatedPromptTokens + max_tokens</code> against both the per-IP and global daily token budgets before calling upstream. When the stream ends, the reservation is released and actual usage from the final usage chunk is charged. If the provider omits usage, the relay estimates prompt tokens from bytes and completion tokens from streamed characters, and flags the usage as estimated. A failed upstream call releases the reservation but still counts the request against request caps and the bucket, so retry storms are not free.</p>
-<p>Worst case at defaults — 400 global requests/day × (1,000 input + 400 output) tokens — is about <strong>$0.014/day</strong> on Llama 3.1 8B Turbo and <strong>$0.065/day</strong> on DeepSeek-V4-Flash. Per-IP caps (30 requests, 40k tokens) and the global token cap (400k) bind earlier in most abuse patterns. Hard ceilings in config clamp typos: <code>max_tokens ≤ 500</code>, input ≤ 8,000 chars, body ≤ 64 KiB, concurrency ≤ 32.</p>
+<p>Cost depends entirely on the endpoint you configure: multiply that endpoint's input and output rates by the caps above. At the defaults the hard ceiling is 400 global requests per day and 400,000 tokens per day, with per-IP caps (30 requests, 40k tokens) binding earlier in most abuse patterns. No vendor price is quoted or implied on this site. Hard ceilings in config clamp typos: <code>max_tokens ≤ 500</code>, input ≤ 8,000 chars, body ≤ 64 KiB, concurrency ≤ 32.</p>
 
 <h2>Measuring what users feel</h2>
-<p>Proxy overhead is not model latency. The relay's own overhead is measured against a mock upstream: +1.34 ms p50 and +1.86 ms p95 added TTFT across 15 paired runs. Real DeepInfra TTFT is intentionally not hard-coded on the site: shared serverless latency varies with model, queue depth, region, prompt length, and time of day. Run <code>cmd/ttftprobe</code> against your deployed relay with your own key and network path before quoting a number.</p>
+<p>Proxy overhead is not model latency. The relay's own overhead is measured against a mock upstream: +1.34 ms p50 and +1.86 ms p95 added TTFT across 15 paired runs. Real model TTFT is intentionally not hard-coded on the site: hosted latency varies with endpoint, model, queue depth, region, prompt length, and time of day. Run <code>cmd/ttftprobe</code> against your deployed relay with your own key and network path before quoting a number.</p>
 
 <h2>Rule</h2>
 <blockquote>The server owns the model, the prompt, the token cap, and the budget. The client gets to ask a question — and is told when to wait.</blockquote>
@@ -122,9 +122,9 @@
           <div class="aside-card">
             <h2>At a glance</h2>
             <ul>
-              <li><span>Default model</span>meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo</li>
-              <li><span>Price</span>$0.02 input / $0.04 output per 1M tokens</li>
-              <li><span>Upgrade</span>deepseek-ai/DeepSeek-V4-Flash ($0.09 / $0.18)</li>
+              <li><span>Model</span>set via HELP_MODEL · pinned server-side</li>
+              <li><span>Endpoint</span>any OpenAI-compatible API · no vendor bundled</li>
+              <li><span>Upgrade</span>swap HELP_MODEL · no frontend change</li>
               <li><span>Caps</span>400 max_tokens · 4,000 input chars · 16 KiB body</li>
             </ul>
           </div>
@@ -157,7 +157,7 @@
           </span>
           <span class="brand-word">ROMANAI<span class="brand-slash">/</span>LABS</span>
         </a>
-        <p>API-first tooling, built as static HTML, CSS, and ES modules — hosted inference through DeepInfra and compatible APIs, no bundler, no analytics, no cookies.</p>
+        <p>Small, inspectable tools, built as static HTML, CSS, and ES modules — OpenAI-compatible APIs where needed, no vendor lock-in, no bundler, no analytics, no cookies.</p>
       </div>
       <nav class="footer-nav" aria-label="Footer">
         <div>

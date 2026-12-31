@@ -5,9 +5,9 @@ Zero-build static portfolio for **RomanAILabs**, hosted with GitHub Pages at
 
 The layout and design system are copied from the local `romanailabs-site/site`
 folder (Swiss / industrial telemetry style, dark default with light override).
-Content is deliberately API-first and fluff-free: hosted inference through
-DeepInfra and compatible APIs is the default because local hardware is not
-assumed; local state and tooling stay small and inspectable.
+Content is deliberately API-first and fluff-free: model access goes through
+any OpenAI-compatible API you configure — no provider is bundled, named, or
+required; local state and tooling stay small and inspectable.
 
 ## Structure
 
@@ -30,9 +30,10 @@ assumed; local state and tooling stay small and inspectable.
 
 ## Honesty rules
 
-- **Inference is hosted.** The default path is a hosted API (DeepInfra by
-  default). Ollama is optional if a local server exists; it is not required or
-  assumed.
+- **Inference is API-based and vendor-neutral.** Any OpenAI-compatible
+  endpoint can be configured via environment variables. No provider is bundled,
+  named, or affiliated with this site. Ollama is optional if a local server
+  exists; it is not required or assumed.
 - **Local means state and tooling.** IndexedDB, SQLite, files, and small helper
   binaries — not local LLM inference.
 - **No invented numbers.** Measured results keep their host, command, date, and
